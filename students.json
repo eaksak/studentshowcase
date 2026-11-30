@@ -1,0 +1,118 @@
+{
+  "updatedAt": "2026-11-30T09:47:26.979Z",
+  "sections": [
+    "กลุ่ม 1",
+    "กลุ่ม 2",
+    "กลุ่ม 3",
+    "กลุ่ม 4"
+  ],
+  "students": [
+    {
+      "id": "21268",
+      "name": "นางสาวบุณญาพร อภินันท์จารุพงศ์",
+      "section": "กลุ่ม 1",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21269",
+      "name": "นายปัณณชัย ประยูรเสริฐ",
+      "section": "กลุ่ม 2",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21270",
+      "name": "นายปิตุภาค ปานะบุตร",
+      "section": "กลุ่ม 3",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21271",
+      "name": "นางสาวพันธิรา แชทเทอร์รีน อาร์เนสัน",
+      "section": "กลุ่ม 2",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21272",
+      "name": "นายฟาอิส เหร็มดี",
+      "section": "กลุ่ม 3",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21273",
+      "name": "นายมนัสนันท์ เพ็ชรยิ่ง",
+      "section": "กลุ่ม 1",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21274",
+      "name": "นายสิรภพ รอดจันทร์",
+      "section": "กลุ่ม 4",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    },
+    {
+      "id": "21275",
+      "name": "นายอิทธิกร เหล็มเหล๊าะ",
+      "section": "กลุ่ม 4",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "audit": null
+    }
+  ],
+  "extraFolders": [
+    "67001"
+  ]
+}
