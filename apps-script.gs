@@ -106,7 +106,11 @@ function jsonResponse(obj) {
  * เลือกฟังก์ชัน updateMyShowcaseForm ด้านบน แล้วกด Run
  */
 function updateMyShowcaseForm() {
-  const form = FormApp.openById("1xtL50EVxrgVRHUFucyWxRAw0J-q_b5Mx37IhqWpjkY");
+  const formUrl = SpreadsheetApp.getActiveSpreadsheet().getFormUrl();
+  if (!formUrl) {
+    throw new Error("ไม่พบ Google Form ที่ผูกกับชีตนี้");
+  }
+  const form = FormApp.openByUrl(formUrl);
 
   form.getItems().forEach(item => form.deleteItem(item));
 
