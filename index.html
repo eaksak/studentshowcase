@@ -41,6 +41,10 @@
     .thumb { width: 100%; aspect-ratio: 16 / 10; background: #e2e8f0; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
     .thumb-placeholder { font-size: 13px; color: #94a3b8; font-weight: 500; }
+    .thumb-live { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; text-align: center; background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); width: 100%; height: 100%; box-sizing: border-box; }
+    .thumb-live-domain { font-size: 13px; font-weight: 700; color: #1d4ed8; word-break: break-all; }
+    .thumb-live-hint { font-size: 11px; color: #64748b; }
+    .live-badge { text-align: center; font-size: 12px; color: #059669; margin: -12px 0 18px; font-weight: 600; display: none; }
     .card.missing .thumb { background: #fee2e2; border-bottom-color: #fca5a5; }
     .card.missing .thumb-placeholder { color: #ef4444; }
 
@@ -108,6 +112,7 @@
 <body>
 
   <h1>ติดตามสถานะและรวมผลงานเว็บเพจ</h1>
+  <div class="live-badge" id="live-badge">⚡ Live Mode — ดึงข้อมูลจาก Google Sheet แบบเรียลไทม์</div>
 
   <div class="stats">
     <div class="stat-box"><div class="stat-num c-total" id="s-total">-</div><div class="stat-label" id="l-total">นักศึกษาทั้งหมด</div></div>
@@ -175,6 +180,9 @@
   </div>
 
   <script>
+    // วาง Google Apps Script Web App URL (ลงท้ายด้วย /exec) ที่นี่เพื่อเปิดโหมดอัปเดตทันที (Option B)
+    const LIVE_API_URL = "";
+
     let allStudents = [];
     let currentFilter = "all";
     let currentSubject = "all";
@@ -294,9 +302,15 @@
           ? s.errorReason
           : statusText[s.status];
 
+        const getDomain = (u) => {
+          try { return new URL(u).hostname; } catch { return u; }
+        };
+
         const thumbHtml = s.hasPreview
           ? `<img src="${getPreviewUrl(s)}" alt="${s.name}" loading="lazy">${auditBadgeHtml}`
-          : `<span class="thumb-placeholder">${badgeLabel}</span>${auditBadgeHtml}`;
+          : (s.status === "submitted" && s.url
+            ? `<div class="thumb-live"><div class="thumb-live-domain">🌐 ${getDomain(s.url)}</div><div class="thumb-live-hint">คลิกเพื่อเปิดดูผลงาน ↗</div></div>${auditBadgeHtml}`
+            : `<span class="thumb-placeholder">${badgeLabel}</span>${auditBadgeHtml}`);
 
         const subIdx = s.status === "submitted" ? submittedQueue.indexOf(s) : -1;
         const clickAttr = subIdx !== -1 ? `onclick="showModalAtIndex(${subIdx})"` : "";
@@ -637,10 +651,26 @@
 
     searchEl.addEventListener("input", render);
 
-    fetch("./students.json?t=" + cacheBuster)
+    const paramsInit = new URLSearchParams(window.location.search);
+    const apiParam = paramsInit.get("api");
+    if (apiParam) localStorage.setItem("showcase_api_url", apiParam);
+    const activeApiUrl = LIVE_API_URL || apiParam || localStorage.getItem("showcase_api_url") || "";
+    const dataSourceUrl = activeApiUrl
+      ? `${activeApiUrl}${activeApiUrl.includes("?") ? "&" : "?"}t=${cacheBuster}`
+      : `./students.json?t=${cacheBuster}`;
+
+    fetch(dataSourceUrl)
       .then(res => res.json())
       .then(data => {
         allStudents = data.students || [];
+
+        if (data.mode === "live" || activeApiUrl) {
+          document.getElementById("live-badge").style.display = "block";
+          const hasAnyAudit = allStudents.some(s => Boolean(s.audit));
+          if (!hasAnyAudit) {
+            document.getElementById("btn-needs-fix").style.display = "none";
+          }
+        }
 
         const subjects = data.subjects || [...new Set(allStudents.map(s => s.subject || "ทั่วไป"))];
         subjects.forEach(sub => {
