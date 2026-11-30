@@ -100,3 +100,47 @@ function jsonResponse(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+/**
+ * Helper (รันครั้งเดียวใน Apps Script Editor เมื่อต้องการตั้งค่าคำถาม Google Form 6 ช่อง):
+ * เลือกฟังก์ชัน updateMyShowcaseForm ด้านบน แล้วกด Run
+ */
+function updateMyShowcaseForm() {
+  const form = FormApp.openById("1xtL50EVxrgVRHUFucyWxRAw0J-q_b5Mx37IhqWpjkY");
+
+  form.getItems().forEach(item => form.deleteItem(item));
+
+  form.addTextItem()
+    .setTitle("รหัสนักศึกษา (Student ID)")
+    .setRequired(true);
+
+  form.addTextItem()
+    .setTitle("ชื่อ-นามสกุล (Full Name)")
+    .setRequired(true);
+
+  form.addTextItem()
+    .setTitle("กลุ่มเรียน (Section)")
+    .setHelpText("เช่น กลุ่ม 1")
+    .setRequired(true);
+
+  form.addTextItem()
+    .setTitle("รายวิชา (Subject)")
+    .setHelpText("เช่น พื้นฐานธุรกิจดิจิทัล")
+    .setRequired(true);
+
+  form.addTextItem()
+    .setTitle("งานที่ (Assignment)")
+    .setHelpText("เช่น HW1, HW2, Project")
+    .setRequired(true);
+
+  const urlValidation = FormApp.createTextValidation()
+    .requireTextIsUrl()
+    .build();
+
+  form.addTextItem()
+    .setTitle("ลิงก์เว็บเพจ (Index URL)")
+    .setValidation(urlValidation)
+    .setRequired(true);
+
+  Logger.log("Updated Form URL: " + form.getPublishedUrl());
+}
