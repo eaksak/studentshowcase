@@ -17,7 +17,7 @@
 
     .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
     #search { flex: 1; min-width: 180px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
-    #section-filter { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: white; color: #1e293b; cursor: pointer; }
+    #subject-filter, #section-filter { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: white; color: #1e293b; cursor: pointer; }
     .filter-btn { padding: 10px 14px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
     .filter-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
     .filter-btn.warn-btn.active { background: #d97706; border-color: #d97706; color: white; }
@@ -53,6 +53,7 @@
     .meta-left { display: flex; align-items: center; gap: 6px; }
     .id { font-size: 13px; color: #64748b; font-weight: bold; }
     .sec-tag { font-size: 11px; background: #e0e7ff; color: #3730a3; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .sub-tag { font-size: 11px; background: #f3e8ff; color: #6b21a8; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
     .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: bold; white-space: nowrap; }
     .badge.submitted { background: #dcfce7; color: #15803d; }
     .badge.missing { background: #fee2e2; color: #b91c1c; }
@@ -116,6 +117,9 @@
   <div class="alert-extra" id="extra-box"></div>
 
   <div class="controls">
+    <select id="subject-filter">
+      <option value="all">ทุกรายวิชา (All Subjects)</option>
+    </select>
     <select id="section-filter">
       <option value="all">ทุกกลุ่มเรียน (All Sections)</option>
     </select>
@@ -169,6 +173,7 @@
   <script>
     let allStudents = [];
     let currentFilter = "all";
+    let currentSubject = "all";
     let currentSection = "all";
     let cacheBuster = Date.now();
 
@@ -177,6 +182,7 @@
 
     const listEl = document.getElementById("list");
     const searchEl = document.getElementById("search");
+    const subjectEl = document.getElementById("subject-filter");
     const sectionEl = document.getElementById("section-filter");
     const modalEl = document.getElementById("preview-modal");
     const modalBodyEl = document.getElementById("modal-body");
@@ -195,6 +201,19 @@
       return s.url ? s.url : `./students/${s.id}/index.html`;
     }
 
+    function getPreviewUrl(s) {
+      const base = s.previewPath ? `./${s.previewPath}` : `./previews/${s.id}.jpg`;
+      return `${base}?v=${cacheBuster}`;
+    }
+
+    function getScopeStudents() {
+      return allStudents.filter(s => {
+        if (currentSubject !== "all" && (s.subject || "ทั่วไป") !== currentSubject) return false;
+        if (currentSection !== "all" && s.section !== currentSection) return false;
+        return true;
+      });
+    }
+
     function isNeedsFix(s) {
       return s.status === "submitted" && s.audit && (
         s.audit.passed < s.audit.total ||
@@ -204,9 +223,8 @@
 
     function getFilteredData() {
       const q = searchEl.value.toLowerCase();
-      return allStudents.filter(s => {
-        if (currentSection !== "all" && s.section !== currentSection) return false;
-        const matchText = s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+      return getScopeStudents().filter(s => {
+        const matchText = s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.subject || "").toLowerCase().includes(q);
         if (!matchText) return false;
 
         if (currentFilter === "submitted") return s.status === "submitted";
@@ -217,17 +235,18 @@
     }
 
     function updateStats() {
-      const sectionData = currentSection === "all"
-        ? allStudents
-        : allStudents.filter(s => s.section === currentSection);
+      const sectionData = getScopeStudents();
 
       const submittedCount = sectionData.filter(s => s.status === "submitted").length;
       const unsubmittedCount = sectionData.length - submittedCount;
       const needsFixCount = sectionData.filter(isNeedsFix).length;
 
-      document.getElementById("l-total").textContent = currentSection === "all"
+      const scopeParts = [];
+      if (currentSubject !== "all") scopeParts.push(currentSubject);
+      if (currentSection !== "all") scopeParts.push(currentSection);
+      document.getElementById("l-total").textContent = scopeParts.length === 0
         ? "นักศึกษาทั้งหมด"
-        : `นักศึกษา (${currentSection})`;
+        : `นักศึกษา (${scopeParts.join(" / ")})`;
       document.getElementById("s-total").textContent = sectionData.length;
       document.getElementById("s-ok").textContent = submittedCount;
       document.getElementById("s-miss").textContent = unsubmittedCount;
@@ -264,10 +283,12 @@
           : statusText[s.status];
 
         const thumbHtml = s.hasPreview
-          ? `<img src="./previews/${s.id}.jpg?v=${cacheBuster}" alt="${s.name}" loading="lazy">${auditBadgeHtml}`
+          ? `<img src="${getPreviewUrl(s)}" alt="${s.name}" loading="lazy">${auditBadgeHtml}`
           : `<span class="thumb-placeholder">${badgeLabel}</span>${auditBadgeHtml}`;
 
-        const clickAttr = s.status === "submitted" ? `onclick="openModalById('${s.id}')"` : "";
+        const subIdx = s.status === "submitted" ? submittedQueue.indexOf(s) : -1;
+        const clickAttr = subIdx !== -1 ? `onclick="showModalAtIndex(${subIdx})"` : "";
+        const subTagHtml = s.subject ? `<span class="sub-tag">${s.subject}</span>` : "";
         const subtitleHtml = s.pageTitle
           ? `<div class="page-title">หัวข้อ: ${s.pageTitle}</div>`
           : (s.url && s.status === "submitted" ? `<div class="page-title">${s.url}</div>` : "");
@@ -283,6 +304,7 @@
                 <div class="top-row">
                   <div class="meta-left">
                     <span class="id">${s.id}</span>
+                    ${subTagHtml}
                     <span class="sec-tag">${s.section}</span>
                   </div>
                   <span class="badge ${s.status}">${statusText[s.status]}</span>
@@ -299,21 +321,20 @@
     }
 
     async function copyNoticeText() {
-      const targetStudents = currentSection === "all"
-        ? allStudents
-        : allStudents.filter(s => s.section === currentSection);
+      const targetStudents = getScopeStudents();
 
       const unsubmitted = targetStudents.filter(s => s.status !== "submitted");
       const needsFix = targetStudents.filter(isNeedsFix);
 
+      const subHeader = currentSubject === "all" ? "ทุกรายวิชา" : currentSubject;
       const secHeader = currentSection === "all" ? "ทุกกลุ่มเรียน" : currentSection;
       const todayThai = new Date().toLocaleDateString("th-TH", {
         year: "numeric", month: "short", day: "numeric"
       });
-      const pageUrl = window.location.href.split("?")[0].split("#")[0];
+      const pageUrl = window.location.href.split("#")[0];
 
       let lines = [
-        `📢 แจ้งเตือนสถานะการส่งงานเว็บเพจ (${secHeader})`,
+        `📢 แจ้งเตือนสถานะการส่งงานเว็บเพจ (${subHeader} / ${secHeader})`,
         `ข้อมูล ณ วันที่ ${todayThai}`,
         ``
       ];
@@ -389,7 +410,7 @@
       const pageUrl = getPageUrl(s);
 
       document.getElementById("m-counter").textContent = `${idx + 1} / ${submittedQueue.length}`;
-      document.getElementById("m-sec").textContent = s.section;
+      document.getElementById("m-sec").textContent = s.subject ? `${s.subject} · ${s.section}` : s.section;
       document.getElementById("m-title").textContent = `${s.id} - ${s.name}`;
       document.getElementById("m-newtab").href = pageUrl;
 
@@ -413,7 +434,7 @@
         fallbackEl.classList.add("open");
         fallbackLinkEl.href = pageUrl;
         if (s.hasPreview) {
-          fallbackImgEl.src = `./previews/${s.id}.jpg?v=${cacheBuster}`;
+          fallbackImgEl.src = getPreviewUrl(s);
           fallbackImgEl.style.display = "block";
         } else {
           fallbackImgEl.style.display = "none";
@@ -457,6 +478,7 @@
       const escapeCSV = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
 
       const headers = [
+        "รายวิชา",
         "กลุ่มเรียน",
         "รหัสนักศึกษา",
         "ชื่อ-นามสกุล",
@@ -478,6 +500,7 @@
           : (s.errorReason || "-");
 
         return [
+          escapeCSV(s.subject || "ทั่วไป"),
           escapeCSV(s.section),
           escapeCSV(s.id),
           escapeCSV(s.name),
@@ -495,10 +518,11 @@
       const url = URL.createObjectURL(blob);
 
       const dateStr = new Date().toISOString().slice(0, 10);
+      const subLabel = currentSubject === "all" ? "all-subjects" : currentSubject;
       const secLabel = currentSection === "all" ? "all-sections" : currentSection;
       const a = document.createElement("a");
       a.href = url;
-      a.download = `submissions_${secLabel}_${currentFilter}_${dateStr}.csv`;
+      a.download = `submissions_${subLabel}_${secLabel}_${currentFilter}_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -506,6 +530,39 @@
     }
 
     document.getElementById("export-btn").addEventListener("click", exportToCSV);
+
+    function populateSections() {
+      const prev = sectionEl.value;
+      sectionEl.innerHTML = `<option value="all">ทุกกลุ่มเรียน (All Sections)</option>`;
+      const scoped = currentSubject === "all"
+        ? allStudents
+        : allStudents.filter(s => (s.subject || "ทั่วไป") === currentSubject);
+      const sections = [...new Set(scoped.map(s => s.section))];
+      sections.forEach(sec => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec;
+        sectionEl.appendChild(opt);
+      });
+      if (sections.includes(prev)) {
+        sectionEl.value = prev;
+        currentSection = prev;
+      } else {
+        sectionEl.value = "all";
+        currentSection = "all";
+      }
+    }
+
+    subjectEl.addEventListener("change", (e) => {
+      currentSubject = e.target.value;
+      const params = new URLSearchParams(window.location.search);
+      if (currentSubject === "all") params.delete("subject");
+      else params.set("subject", currentSubject);
+      const qs = params.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+      populateSections();
+      render();
+    });
 
     sectionEl.addEventListener("change", (e) => {
       currentSection = e.target.value;
@@ -528,13 +585,21 @@
       .then(data => {
         allStudents = data.students || [];
 
-        const sections = data.sections || [...new Set(allStudents.map(s => s.section))];
-        sections.forEach(sec => {
+        const subjects = data.subjects || [...new Set(allStudents.map(s => s.subject || "ทั่วไป"))];
+        subjects.forEach(sub => {
           const opt = document.createElement("option");
-          opt.value = sec;
-          opt.textContent = sec;
-          sectionEl.appendChild(opt);
+          opt.value = sub;
+          opt.textContent = sub;
+          subjectEl.appendChild(opt);
         });
+
+        const urlSub = new URLSearchParams(window.location.search).get("subject");
+        if (urlSub && subjects.includes(urlSub)) {
+          currentSubject = urlSub;
+          subjectEl.value = urlSub;
+        }
+
+        populateSections();
 
         if (data.extraFolders && data.extraFolders.length > 0) {
           const extraBox = document.getElementById("extra-box");

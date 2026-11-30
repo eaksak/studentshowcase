@@ -6,6 +6,7 @@ on:
     paths:
       - 'students/**'
       - 'roster.csv'
+      - 'rosters/**'
       - '.github/workflows/build-list.yml'
   workflow_dispatch:
   schedule:
@@ -175,6 +176,13 @@ jobs:
               return false;
             }
 
+            function safeSlug(str) {
+              return String(str || "default")
+                .trim()
+                .replace(/[^a-zA-Z0-9_-]+/g, "_")
+                .replace(/^_+|_+$/g, "") || "subject";
+            }
+
             async function fetchSheetUrls(sheetCsvUrl) {
               const map = new Map();
               if (!sheetCsvUrl) return map;
@@ -192,6 +200,7 @@ jobs:
                 const hasTimestamp = headers[0] && /timestamp|ประทับเวลา/.test(headers[0]);
                 let idCol = headers.findIndex(h => /\bid\b|รหัส/.test(h));
                 let urlCol = headers.findIndex(h => /url|link|ลิงก์|เว็บ/.test(h));
+                let subjectCol = headers.findIndex(h => /subject|course|วิชา|รายวิชา/.test(h));
                 if (idCol === -1) idCol = hasTimestamp ? 1 : 0;
                 if (urlCol === -1) urlCol = hasTimestamp ? 2 : 1;
 
@@ -199,7 +208,11 @@ jobs:
                   const cols = parseCsvLine(lines[i]);
                   const id = (cols[idCol] || "").trim();
                   const url = (cols[urlCol] || "").trim();
-                  if (id && url) map.set(id, url);
+                  const subject = subjectCol !== -1 ? (cols[subjectCol] || "").trim().toLowerCase() : "";
+                  if (id && url) {
+                    if (subject) map.set(`${subject}::${id}`, url);
+                    else map.set(`*::${id}`, url);
+                  }
                 }
                 console.log(`Loaded ${map.size} student URLs from Google Sheet.`);
               } catch (err) {
@@ -208,10 +221,48 @@ jobs:
               return map;
             }
 
+            function readRosterCsv(filePath, defaultSubject, sheetUrls) {
+              const items = [];
+              if (!fs.existsSync(filePath)) return items;
+              const lines = fs.readFileSync(filePath, "utf8")
+                .replace(/^\uFEFF/, "")
+                .split(/\r?\n/)
+                .filter(line => line.trim() !== "");
+              if (lines.length < 2) return items;
+
+              const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+              const idCol = headers.findIndex(h => /\bid\b|รหัส/.test(h));
+              const nameCol = headers.findIndex(h => /name|ชื่อ/.test(h));
+              const secCol = headers.findIndex(h => /section|group|กลุ่ม/.test(h));
+              const urlCol = headers.findIndex(h => /url|link|ลิงก์|เว็บ/.test(h));
+              const subCol = headers.findIndex(h => /subject|course|วิชา|รายวิชา/.test(h));
+
+              const iCol = idCol !== -1 ? idCol : 0;
+              const nCol = nameCol !== -1 ? nameCol : 1;
+              const sCol = secCol !== -1 ? secCol : 2;
+              const uCol = urlCol !== -1 ? urlCol : 3;
+              const jCol = subCol !== -1 ? subCol : 4;
+
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                const id = (cols[iCol] || "").trim();
+                const name = (cols[nCol] || "").trim();
+                const section = (cols[sCol] || "").trim() || "ไม่ระบุกลุ่ม";
+                const manualUrl = (cols[uCol] || "").trim();
+                const subject = (cols[jCol] || "").trim() || defaultSubject;
+                const sheetUrl = sheetUrls.get(`${subject.toLowerCase()}::${id}`) || sheetUrls.get(`*::${id}`) || "";
+                const rawUrl = manualUrl || sheetUrl;
+
+                if (id) items.push({ id, name: name || id, section, subject, rawUrl });
+              }
+              return items;
+            }
+
             (async () => {
               const studentsDir = "./students";
               const previewsDir = "./previews";
               const rosterPath = "./roster.csv";
+              const rostersDir = "./rosters";
 
               if (!fs.existsSync(studentsDir)) fs.mkdirSync(studentsDir);
               if (!fs.existsSync(previewsDir)) fs.mkdirSync(previewsDir);
@@ -219,22 +270,15 @@ jobs:
               const sheetUrls = await fetchSheetUrls((process.env.SHEET_CSV_URL || "").trim());
 
               let roster = [];
-              if (fs.existsSync(rosterPath)) {
-                const lines = fs.readFileSync(rosterPath, "utf8")
-                  .replace(/^\uFEFF/, "")
-                  .split(/\r?\n/)
-                  .filter(line => line.trim() !== "");
-
-                for (let i = 1; i < lines.length; i++) {
-                  const cols = parseCsvLine(lines[i]);
-                  const id = (cols[0] || "").trim();
-                  const name = (cols[1] || "").trim();
-                  const section = (cols[2] || "").trim() || "ไม่ระบุกลุ่ม";
-                  const manualUrl = (cols[3] || "").trim();
-                  const rawUrl = manualUrl || sheetUrls.get(id) || "";
-
-                  if (id) roster.push({ id, name: name || id, section, rawUrl });
+              if (fs.existsSync(rostersDir) && fs.statSync(rostersDir).isDirectory()) {
+                const csvFiles = fs.readdirSync(rostersDir).filter(f => f.toLowerCase().endsWith(".csv")).sort();
+                for (const file of csvFiles) {
+                  const defaultSub = path.basename(file, path.extname(file));
+                  roster.push(...readRosterCsv(path.join(rostersDir, file), defaultSub, sheetUrls));
                 }
+              }
+              if (fs.existsSync(rosterPath)) {
+                roster.push(...readRosterCsv(rosterPath, "ทั่วไป", sheetUrls));
               }
 
               const mimeTypes = {
@@ -271,7 +315,8 @@ jobs:
               for (const student of roster) {
                 const folderPath = path.join(studentsDir, student.id);
                 const indexPath = path.join(folderPath, "index.html");
-                const previewPath = path.join(previewsDir, `${student.id}.jpg`);
+                const previewFileName = `${safeSlug(student.subject)}_${student.id}.jpg`;
+                const previewPath = path.join(previewsDir, previewFileName);
 
                 const hasFolder = fs.existsSync(folderPath) && fs.statSync(folderPath).isDirectory();
                 const hasIndex = fs.existsSync(indexPath);
@@ -359,6 +404,7 @@ jobs:
                   id: student.id,
                   name: student.name,
                   section: student.section,
+                  subject: student.subject,
                   url: finalUrl,
                   source,
                   status,
@@ -366,6 +412,7 @@ jobs:
                   iframeBlocked,
                   pageTitle,
                   hasPreview,
+                  previewPath: hasPreview ? `previews/${previewFileName}` : "",
                   audit
                 });
               }
@@ -373,6 +420,7 @@ jobs:
               await browser.close();
               server.close();
 
+              const subjects = [...new Set(result.map(r => r.subject))];
               const sections = [...new Set(result.map(r => r.section))];
               const extraFolders = fs.readdirSync(studentsDir, { withFileTypes: true })
                 .filter(d => d.isDirectory() && !rosterIds.has(d.name))
@@ -380,6 +428,7 @@ jobs:
 
               const output = {
                 updatedAt: new Date().toISOString(),
+                subjects,
                 sections,
                 students: result,
                 extraFolders

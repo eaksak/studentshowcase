@@ -5,7 +5,8 @@
 ## โครงสร้างไฟล์ในโปรเจกต์
 - `.github/workflows/build-list.yml` — GitHub Action ตรวจรายชื่อ ตรวจโค้ด HTML และจับภาพปกอัตโนมัติ
 - `index.html` — หน้าหลักแสดงภาพรวม กรองกลุ่มเรียน ดูตัวอย่างเว็บแบบ Modal (Desktop/Mobile) คัดลอกประกาศ และ Export CSV
-- `roster.csv` — รายชื่อนักศึกษาทั้งหมด (`id,name,section,url`) รองรับทั้งการใส่ลิงก์เว็บที่นักศึกษาส่งมาในคอลัมน์ `url` หรือปล่อยว่างเพื่อใช้ไฟล์ใน `students/`
+- `roster.csv` — รายชื่อนักศึกษา (`id,name,section,url,subject`) รองรับทั้งการใส่ลิงก์เว็บในคอลัมน์ `url` หรือปล่อยว่างเพื่อใช้ Google Sheet / ไฟล์ใน `students/`
+- `rosters/` — (ตัวเลือกสำหรับหลายรายวิชา) สามารถสร้างไฟล์ `.csv` แยกตามรายวิชาได้ เช่น `rosters/Web101.csv`, `rosters/JS202.csv` โดยชื่อไฟล์จะถูกใช้เป็นชื่อรายวิชาอัตโนมัติ
 - `extract-classroom.ps1` — สคริปต์แตกไฟล์จาก Google Classroom และสั่ง Git Push อัตโนมัติ (Windows)
 - `extract.js` — สคริปต์แตกไฟล์จาก Google Classroom และสั่ง Git Push อัตโนมัติ (Node.js สำหรับ macOS/Linux/Windows)
 - `students/` — โฟลเดอร์เก็บงานของนักศึกษาแยกตามรหัสนักศึกษา (เช่น `students/67001/index.html`)
@@ -18,10 +19,11 @@
 
 ## การใช้งานประจำสัปดาห์
 ### แบบที่ 1: ให้นักศึกษาส่งลิงก์ผ่าน Google Form → Google Sheet อัตโนมัติ (แนะนำ)
-1. สร้าง **Google Form** ให้มี 2 คำถาม: **รหัสนักศึกษา** (Short answer) และ **ลิงก์เว็บเพจ** (Short answer) แล้วผูกผลลัพธ์กับ **Google Sheet**
+1. สร้าง **Google Form** ให้มีคำถาม: **รหัสนักศึกษา** (Short answer), **รายวิชา** (Dropdown — ถ้ามีหลายวิชา) และ **ลิงก์เว็บเพจ** (Short answer) แล้วผูกผลลัพธ์กับ **Google Sheet**
 2. ใน Google Sheet ไปที่ **File > Share > Publish to web** เลือกชีตคำตอบเป็น **Comma-separated values (.csv)** แล้วคัดลอกลิงก์ที่ได้ (`https://docs.google.com/spreadsheets/d/e/.../pub?output=csv`)
 3. บน GitHub ไปที่ **Settings > Secrets and variables > Actions > Variables > New repository variable** ตั้งชื่อ `SHEET_CSV_URL` แล้ววางลิงก์ CSV ลงไป
 4. ระบบจะซิงค์ลิงก์จาก Google Sheet อัตโนมัติทุกชั่วโมง (หรือกด **Actions > Run workflow** เพื่ออัปเดตทันทีได้ตลอดเวลา) — หากนักศึกษาส่งซ้ำ ระบบจะใช้ลิงก์ล่าสุดให้อัตโนมัติ
+5. สามารถแชร์ลิงก์แยกตามรายวิชาได้ด้วย `?subject=ชื่อวิชา` เช่น `https://eaksak.github.io/studentshowcase/?subject=Web101`
 
 ### แบบที่ 2: วางลิงก์เว็บ (URL) ใน `roster.csv` ด้วยตนเอง
 1. นำลิงก์เว็บเพจของนักศึกษา (เช่น `https://username.github.io/my-site/` หรือลิงก์ที่ไม่มี `https://` ระบบจะเติมให้) มาวางในคอลัมน์ `url` ของไฟล์ `roster.csv` (ค่าที่กรอกใน `roster.csv` จะมีความสำคัญกว่า Google Sheet เสมอ)
