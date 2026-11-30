@@ -5,19 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบติดตามและรวมผลงานเว็บเพจนักศึกษา</title>
   <style>
-    body { font-family: sans-serif; max-width: 1140px; margin: 32px auto; padding: 0 20px; background: #f8fafc; color: #0f172a; }
-    h1 { text-align: center; margin-bottom: 20px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-    .stat-box { background: white; padding: 16px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
-    .stat-num { font-size: 28px; font-weight: bold; }
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar { width: 270px; background: #0f172a; color: #e2e8f0; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; border-right: 1px solid #1e293b; }
+    .sidebar-brand { font-size: 16px; font-weight: 700; color: white; padding: 0 8px 12px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    .sidebar-list { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1; }
+    .sub-group-title { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; letter-spacing: 0.03em; }
+    .assign-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 9px 12px; border: none; border-radius: 8px; background: transparent; color: #cbd5e1; font-size: 14px; font-weight: 500; cursor: pointer; transition: 0.15s; }
+    .assign-item:hover { background: #1e293b; color: white; }
+    .assign-item.active { background: #2563eb; color: white; font-weight: 600; }
+    .assign-count { font-size: 11px; background: rgba(255,255,255,0.14); padding: 2px 7px; border-radius: 99px; font-weight: 700; }
+    .assign-item.active .assign-count { background: rgba(255,255,255,0.25); }
+
+    body.locked-mode .sidebar,
+    body.locked-mode .sidebar-toggle,
+    body.locked-mode #copy-lock-btn { display: none !important; }
+
+    /* Main Content */
+    .main { flex: 1; padding: 28px 28px 48px; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sidebar-toggle { display: none; padding: 8px 12px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    h1 { margin: 0; font-size: 24px; color: #0f172a; }
+    .scope-sub { font-size: 13px; color: #64748b; margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live-badge { font-size: 12px; color: #059669; font-weight: 600; display: none; }
+    .lock-pill { font-size: 11px; background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 99px; font-weight: 700; display: none; }
+    body.locked-mode .lock-pill { display: inline-block; }
+
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .present-btn { padding: 10px 14px; border: none; background: #2563eb; color: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
+    .present-btn:hover { background: #1d4ed8; }
+    .lock-btn { padding: 10px 14px; border: 1px solid #cbd5e1; background: white; color: #1e293b; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
+    .lock-btn:hover { background: #f1f5f9; }
+    .lock-btn.copied { background: #059669; color: white; border-color: #059669; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat-box { background: white; padding: 14px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
+    .stat-num { font-size: 26px; font-weight: bold; }
     .stat-label { font-size: 13px; color: #64748b; margin-top: 4px; }
     .c-total { color: #0f172a; }
     .c-ok { color: #16a34a; }
     .c-miss { color: #dc2626; }
 
-    .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
     #search { flex: 1; min-width: 180px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
-    #subject-filter, #assignment-filter, #section-filter { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: white; color: #1e293b; cursor: pointer; }
+    #section-filter { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: white; color: #1e293b; cursor: pointer; }
     .filter-btn { padding: 10px 14px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
     .filter-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
     .filter-btn.warn-btn.active { background: #d97706; border-color: #d97706; color: white; }
@@ -29,9 +65,10 @@
     .export-btn { padding: 10px 14px; border: none; background: #16a34a; color: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; }
     .export-btn:hover { background: #15803d; }
 
-    .alert-extra { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; display: none; }
+    .alert-extra { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; display: none; }
+    .empty-state { background: white; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 48px 20px; text-align: center; color: #64748b; font-size: 15px; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px; }
     .card { background: white; border-radius: 12px; color: inherit; border: 1px solid #e2e8f0; transition: 0.2s; display: flex; flex-direction: column; overflow: hidden; }
     .card.submitted { cursor: pointer; }
     .card.submitted:hover { transform: translateY(-4px); border-color: #2563eb; box-shadow: 0 10px 18px rgba(37,99,235,0.12); }
@@ -41,10 +78,9 @@
     .thumb { width: 100%; aspect-ratio: 16 / 10; background: #e2e8f0; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
     .thumb-placeholder { font-size: 13px; color: #94a3b8; font-weight: 500; }
-    .thumb-live { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; text-align: center; background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); width: 100%; height: 100%; box-sizing: border-box; }
+    .thumb-live { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; text-align: center; background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); width: 100%; height: 100%; }
     .thumb-live-domain { font-size: 13px; font-weight: 700; color: #1d4ed8; word-break: break-all; }
     .thumb-live-hint { font-size: 11px; color: #64748b; }
-    .live-badge { text-align: center; font-size: 12px; color: #059669; margin: -12px 0 18px; font-weight: 600; display: none; }
     .card.missing .thumb { background: #fee2e2; border-bottom-color: #fca5a5; }
     .card.missing .thumb-placeholder { color: #ef4444; }
 
@@ -54,11 +90,9 @@
 
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .meta-left { display: flex; align-items: center; gap: 6px; }
+    .meta-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .id { font-size: 13px; color: #64748b; font-weight: bold; }
     .sec-tag { font-size: 11px; background: #e0e7ff; color: #3730a3; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
-    .sub-tag { font-size: 11px; background: #f3e8ff; color: #6b21a8; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
-    .assign-tag { font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
     .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: bold; white-space: nowrap; }
     .badge.submitted { background: #dcfce7; color: #15803d; }
     .badge.missing { background: #fee2e2; color: #b91c1c; }
@@ -75,9 +109,10 @@
     .pill.pass { background: #dcfce7; color: #166534; }
     .pill.fail { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 12px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: white; width: 100%; max-width: 1280px; height: 92vh; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); }
+    .modal-box { background: white; width: 100%; max-width: 1360px; height: 94vh; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); }
     .modal-header { padding: 12px 18px; background: #1e293b; color: white; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .modal-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .modal-counter { background: #334155; padding: 4px 10px; border-radius: 6px; font-size: 13px; color: #93c5fd; font-weight: bold; }
@@ -103,47 +138,75 @@
     .modal-body.mobile-mode { padding: 16px 0; background: #334155; }
     .modal-body iframe { width: 100%; height: 100%; border: none; background: white; transition: width 0.25s ease, border-radius 0.25s ease; }
     .modal-body.mobile-mode iframe { width: 375px; max-width: 100%; border-radius: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); border: 6px solid #0f172a; }
-    .iframe-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; width: 100%; height: 100%; background: #f8fafc; text-align: center; overflow-y: auto; box-sizing: border-box; }
+    .iframe-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; width: 100%; height: 100%; background: #f8fafc; text-align: center; overflow-y: auto; }
     .iframe-fallback.open { display: flex; }
     .iframe-fallback img { max-width: min(820px, 100%); max-height: 55vh; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); object-fit: contain; }
     .iframe-fallback-msg { font-size: 14px; color: #475569; max-width: 520px; line-height: 1.5; }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; display: none; border-right: none; border-bottom: 1px solid #1e293b; }
+      .sidebar.open { display: flex; }
+      .sidebar-toggle { display: inline-flex; }
+      .main { padding: 18px 16px 36px; }
+    }
   </style>
 </head>
 <body>
 
-  <h1>ติดตามสถานะและรวมผลงานเว็บเพจ</h1>
-  <div class="live-badge" id="live-badge">⚡ Live Mode — ดึงข้อมูลจาก Google Sheet แบบเรียลไทม์</div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span>📚 รายวิชา & การบ้าน</span>
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+    </aside>
 
-  <div class="stats">
-    <div class="stat-box"><div class="stat-num c-total" id="s-total">-</div><div class="stat-label" id="l-total">นักศึกษาทั้งหมด</div></div>
-    <div class="stat-box"><div class="stat-num c-ok" id="s-ok">-</div><div class="stat-label">ส่งงานแล้ว</div></div>
-    <div class="stat-box"><div class="stat-num c-miss" id="s-miss">-</div><div class="stat-label">ยังไม่ส่ง / ไม่สมบูรณ์</div></div>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="title-wrap">
+            <button class="sidebar-toggle" id="sidebar-toggle">☰ รายวิชา / งาน</button>
+            <h1 id="scope-title">กำลังโหลดผลงาน...</h1>
+            <span class="lock-pill">🔒 โหมดเฉพาะงาน</span>
+          </div>
+          <div class="scope-sub">
+            <span id="scope-subtitle">เลือกวิชาและครั้งที่การบ้านจากแถบด้านซ้าย</span>
+            <span class="live-badge" id="live-badge">⚡ Live Mode (Google Sheet)</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="present-btn" id="present-btn">📽️ โหมดนำเสนอ</button>
+          <button class="lock-btn" id="copy-lock-btn">🔗 คัดลอกลิงก์ห้องนี้</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box"><div class="stat-num c-total" id="s-total">-</div><div class="stat-label" id="l-total">ผลงานทั้งหมด</div></div>
+        <div class="stat-box"><div class="stat-num c-ok" id="s-ok">-</div><div class="stat-label">ส่งงานแล้ว</div></div>
+        <div class="stat-box"><div class="stat-num c-miss" id="s-miss">-</div><div class="stat-label">ยังไม่ส่ง / ไม่สมบูรณ์</div></div>
+      </div>
+
+      <div class="alert-extra" id="extra-box"></div>
+
+      <div class="controls">
+        <select id="section-filter">
+          <option value="all">ทุกกลุ่มเรียน (All Sections)</option>
+        </select>
+        <input type="text" id="search" placeholder="ค้นหารหัสนักศึกษา หรือ ชื่อ-นามสกุล...">
+        <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+        <button class="filter-btn" data-filter="submitted">ส่งแล้ว</button>
+        <button class="filter-btn warn-btn" data-filter="needs-fix" id="btn-needs-fix">⚠️ โค้ดยังไม่ครบเกณฑ์ (0)</button>
+        <button class="filter-btn" data-filter="unsubmitted">ยังไม่ส่ง</button>
+        <div class="action-group">
+          <button class="copy-btn" id="copy-notice-btn">📋 คัดลอกประกาศแจ้งเตือน</button>
+          <button class="export-btn" id="export-btn">📥 Export CSV</button>
+        </div>
+      </div>
+
+      <div class="grid" id="list"></div>
+    </main>
   </div>
-
-  <div class="alert-extra" id="extra-box"></div>
-
-  <div class="controls">
-    <select id="subject-filter">
-      <option value="all">ทุกรายวิชา (All Subjects)</option>
-    </select>
-    <select id="assignment-filter">
-      <option value="all">ทุกงาน (All Assignments)</option>
-    </select>
-    <select id="section-filter">
-      <option value="all">ทุกกลุ่มเรียน (All Sections)</option>
-    </select>
-    <input type="text" id="search" placeholder="ค้นหารหัสนักศึกษา หรือ ชื่อ-นามสกุล...">
-    <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
-    <button class="filter-btn" data-filter="submitted">ส่งแล้ว</button>
-    <button class="filter-btn warn-btn" data-filter="needs-fix" id="btn-needs-fix">⚠️ โค้ดยังไม่ครบเกณฑ์ (0)</button>
-    <button class="filter-btn" data-filter="unsubmitted">ยังไม่ส่ง</button>
-    <div class="action-group">
-      <button class="copy-btn" id="copy-notice-btn">📋 คัดลอกประกาศแจ้งเตือน</button>
-      <button class="export-btn" id="export-btn">📥 Export CSV</button>
-    </div>
-  </div>
-
-  <div class="grid" id="list"></div>
 
   <div class="modal-backdrop" id="preview-modal">
     <div class="modal-box">
@@ -160,7 +223,8 @@
           </div>
           <button class="m-btn" id="m-prev" title="กดปุ่มลูกศรซ้ายบนคีย์บอร์ดได้">⬅ ก่อนหน้า</button>
           <button class="m-btn" id="m-next" title="กดปุ่มลูกศรขวาบนคีย์บอร์ดได้">ถัดไป ➡</button>
-          <a class="m-btn primary" id="m-newtab" href="#" target="_blank">เปิดแท็บใหม่ ↗</a>
+          <button class="m-btn" id="m-random" title="สุ่มผลงานถัดไป">🎲 สุ่ม</button>
+          <a class="m-btn primary" id="m-newtab" href="#" target="_blank" rel="noopener noreferrer">เปิดแท็บใหม่ ↗</a>
           <button class="m-btn close" id="m-close" title="กดปุ่ม Esc เพื่อปิดได้">✕ ปิด</button>
         </div>
       </div>
@@ -180,23 +244,23 @@
   </div>
 
   <script>
-    // วาง Google Apps Script Web App URL (ลงท้ายด้วย /exec) ที่นี่เพื่อเปิดโหมดอัปเดตทันที (Option B)
     const LIVE_API_URL = "https://script.google.com/macros/s/AKfycbzD5Zz7_3zkx2ptRYE5qFrtBo9l-EJ0G3sS2fAKda9kiiZa2c9cIrgiMMqND4u7I9Fs/exec";
 
     let allStudents = [];
     let currentFilter = "all";
-    let currentSubject = "all";
-    let currentAssignment = "all";
+    let currentSubject = "";
+    let currentAssignment = "";
     let currentSection = "all";
+    let isLocked = false;
     let cacheBuster = Date.now();
 
     let submittedQueue = [];
     let currentModalIndex = -1;
 
+    const sidebarEl = document.getElementById("sidebar");
+    const sidebarListEl = document.getElementById("sidebar-list");
     const listEl = document.getElementById("list");
     const searchEl = document.getElementById("search");
-    const subjectEl = document.getElementById("subject-filter");
-    const assignmentEl = document.getElementById("assignment-filter");
     const sectionEl = document.getElementById("section-filter");
     const modalEl = document.getElementById("preview-modal");
     const modalBodyEl = document.getElementById("modal-body");
@@ -220,10 +284,14 @@
       return `${base}?v=${cacheBuster}`;
     }
 
+    function getDomain(u) {
+      try { return new URL(u).hostname; } catch { return u; }
+    }
+
     function getScopeStudents() {
       return allStudents.filter(s => {
-        if (currentSubject !== "all" && (s.subject || "ทั่วไป") !== currentSubject) return false;
-        if (currentAssignment !== "all" && (s.assignment || "ทั่วไป") !== currentAssignment) return false;
+        if (currentSubject && (s.subject || "ทั่วไป") !== currentSubject) return false;
+        if (currentAssignment && (s.assignment || "ทั่วไป") !== currentAssignment) return false;
         if (currentSection !== "all" && s.section !== currentSection) return false;
         return true;
       });
@@ -241,9 +309,7 @@
       return getScopeStudents().filter(s => {
         const matchText =
           s.id.toLowerCase().includes(q) ||
-          s.name.toLowerCase().includes(q) ||
-          (s.subject || "").toLowerCase().includes(q) ||
-          (s.assignment || "").toLowerCase().includes(q);
+          s.name.toLowerCase().includes(q);
         if (!matchText) return false;
 
         if (currentFilter === "submitted") return s.status === "submitted";
@@ -253,21 +319,100 @@
       });
     }
 
+    function syncQueryParams() {
+      if (isLocked) return;
+      const params = new URLSearchParams(window.location.search);
+      if (currentSubject) params.set("subject", currentSubject);
+      if (currentAssignment) params.set("assignment", currentAssignment);
+      const qs = params.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    }
+
+    function buildSidebar() {
+      const grouped = new Map();
+      for (const s of allStudents) {
+        const sub = s.subject || "ทั่วไป";
+        const assign = s.assignment || "ทั่วไป";
+        if (!grouped.has(sub)) grouped.set(sub, new Map());
+        const assignMap = grouped.get(sub);
+        if (!assignMap.has(assign)) assignMap.set(assign, { total: 0, submitted: 0 });
+        const counts = assignMap.get(assign);
+        counts.total++;
+        if (s.status === "submitted") counts.submitted++;
+      }
+
+      if (grouped.size === 0) {
+        sidebarListEl.innerHTML = `<div style="padding:8px; color:#94a3b8; font-size:13px;">ยังไม่มีข้อมูลรายวิชา</div>`;
+        return;
+      }
+
+      let html = "";
+      for (const [sub, assignMap] of grouped.entries()) {
+        html += `<div class="sub-group"><div class="sub-group-title">${sub}</div>`;
+        for (const [assign, counts] of assignMap.entries()) {
+          const isActive = sub === currentSubject && assign === currentAssignment;
+          const safeSub = sub.replace(/'/g, "\\'");
+          const safeAssign = assign.replace(/'/g, "\\'");
+          html += `
+            <button class="assign-item ${isActive ? "active" : ""}" onclick="selectScope('${safeSub}', '${safeAssign}')">
+              <span>${assign}</span>
+              <span class="assign-count">${counts.submitted}/${counts.total}</span>
+            </button>
+          `;
+        }
+        html += `</div>`;
+      }
+      sidebarListEl.innerHTML = html;
+    }
+
+    function selectScope(sub, assign) {
+      currentSubject = sub;
+      currentAssignment = assign;
+      sidebarEl.classList.remove("open");
+      populateSections();
+      syncQueryParams();
+      buildSidebar();
+      render();
+    }
+
+    function populateSections() {
+      const prev = sectionEl.value;
+      sectionEl.innerHTML = `<option value="all">ทุกกลุ่มเรียน (All Sections)</option>`;
+      const scoped = allStudents.filter(s =>
+        (s.subject || "ทั่วไป") === currentSubject &&
+        (s.assignment || "ทั่วไป") === currentAssignment
+      );
+      const sections = [...new Set(scoped.map(s => s.section))];
+      sections.forEach(sec => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec;
+        sectionEl.appendChild(opt);
+      });
+      if (sections.includes(prev)) {
+        sectionEl.value = prev;
+        currentSection = prev;
+      } else {
+        sectionEl.value = "all";
+        currentSection = "all";
+      }
+    }
+
     function updateStats() {
-      const sectionData = getScopeStudents();
+      const scopeData = getScopeStudents();
+      const submittedCount = scopeData.filter(s => s.status === "submitted").length;
+      const unsubmittedCount = scopeData.length - submittedCount;
+      const needsFixCount = scopeData.filter(isNeedsFix).length;
 
-      const submittedCount = sectionData.filter(s => s.status === "submitted").length;
-      const unsubmittedCount = sectionData.length - submittedCount;
-      const needsFixCount = sectionData.filter(isNeedsFix).length;
+      document.getElementById("scope-title").textContent = currentSubject
+        ? `${currentSubject} — ${currentAssignment}`
+        : "ยังไม่มีข้อมูลผลงาน";
+      document.getElementById("scope-subtitle").textContent = currentSection === "all"
+        ? `แสดงเฉพาะวิชานี้และงานนี้ (${scopeData.length} รายการ)`
+        : `กลุ่มเรียน: ${currentSection} (${scopeData.length} รายการ)`;
 
-      const scopeParts = [];
-      if (currentSubject !== "all") scopeParts.push(currentSubject);
-      if (currentAssignment !== "all") scopeParts.push(currentAssignment);
-      if (currentSection !== "all") scopeParts.push(currentSection);
-      document.getElementById("l-total").textContent = scopeParts.length === 0
-        ? "นักศึกษาทั้งหมด"
-        : `นักศึกษา (${scopeParts.join(" / ")})`;
-      document.getElementById("s-total").textContent = sectionData.length;
+      document.getElementById("l-total").textContent = "ผลงานในงานนี้";
+      document.getElementById("s-total").textContent = scopeData.length;
       document.getElementById("s-ok").textContent = submittedCount;
       document.getElementById("s-miss").textContent = unsubmittedCount;
       document.getElementById("btn-needs-fix").textContent = `⚠️ โค้ดยังไม่ครบเกณฑ์ (${needsFixCount})`;
@@ -277,6 +422,12 @@
       updateStats();
       const filtered = getFilteredData();
       submittedQueue = filtered.filter(s => s.status === "submitted");
+      document.getElementById("present-btn").disabled = submittedQueue.length === 0;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">ไม่พบผลงานในเงื่อนไขที่เลือก</div>`;
+        return;
+      }
 
       listEl.innerHTML = filtered.map(s => {
         let auditBadgeHtml = "";
@@ -302,10 +453,6 @@
           ? s.errorReason
           : statusText[s.status];
 
-        const getDomain = (u) => {
-          try { return new URL(u).hostname; } catch { return u; }
-        };
-
         const thumbHtml = s.hasPreview
           ? `<img src="${getPreviewUrl(s)}" alt="${s.name}" loading="lazy">${auditBadgeHtml}`
           : (s.status === "submitted" && s.url
@@ -314,8 +461,6 @@
 
         const subIdx = s.status === "submitted" ? submittedQueue.indexOf(s) : -1;
         const clickAttr = subIdx !== -1 ? `onclick="showModalAtIndex(${subIdx})"` : "";
-        const subTagHtml = s.subject ? `<span class="sub-tag">${s.subject}</span>` : "";
-        const assignTagHtml = s.assignment && s.assignment !== "ทั่วไป" ? `<span class="assign-tag">${s.assignment}</span>` : "";
         const subtitleHtml = s.pageTitle
           ? `<div class="page-title">หัวข้อ: ${s.pageTitle}</div>`
           : (s.url && s.status === "submitted" ? `<div class="page-title">${s.url}</div>` : "");
@@ -331,8 +476,6 @@
                 <div class="top-row">
                   <div class="meta-left">
                     <span class="id">${s.id}</span>
-                    ${subTagHtml}
-                    ${assignTagHtml}
                     <span class="sec-tag">${s.section}</span>
                   </div>
                   <span class="badge ${s.status}">${statusText[s.status]}</span>
@@ -348,14 +491,31 @@
       }).join("");
     }
 
+    async function copyLockedLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("subject", currentSubject);
+      url.searchParams.set("assignment", currentAssignment);
+      url.searchParams.set("lock", "1");
+      const btn = document.getElementById("copy-lock-btn");
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        const orig = btn.textContent;
+        btn.textContent = "✅ คัดลอกลิงก์แล้ว!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 2500);
+      } catch {
+        prompt("คัดลอกลิงก์เฉพาะงานนี้:", url.toString());
+      }
+    }
+
     async function copyNoticeText() {
       const targetStudents = getScopeStudents();
-
       const unsubmitted = targetStudents.filter(s => s.status !== "submitted");
       const needsFix = targetStudents.filter(isNeedsFix);
 
-      const subHeader = currentSubject === "all" ? "ทุกรายวิชา" : currentSubject;
-      const assignHeader = currentAssignment === "all" ? "ทุกงาน" : currentAssignment;
       const secHeader = currentSection === "all" ? "ทุกกลุ่มเรียน" : currentSection;
       const todayThai = new Date().toLocaleDateString("th-TH", {
         year: "numeric", month: "short", day: "numeric"
@@ -363,13 +523,13 @@
       const pageUrl = window.location.href.split("#")[0];
 
       let lines = [
-        `📢 แจ้งเตือนสถานะการส่งงานเว็บเพจ (${subHeader} / ${assignHeader} / ${secHeader})`,
+        `📢 แจ้งเตือนสถานะการส่งงานเว็บเพจ (${currentSubject} / ${currentAssignment} / ${secHeader})`,
         `ข้อมูล ณ วันที่ ${todayThai}`,
         ``
       ];
 
       if (unsubmitted.length === 0 && needsFix.length === 0) {
-        lines.push(`✅ นักศึกษาทุกคนส่งงานครบถ้วนและโค้ด HTML ผ่านเกณฑ์ทั้งหมดแล้วครับ!`);
+        lines.push(`✅ นักศึกษาทุกคนส่งงานครบถ้วนแล้วครับ!`);
       } else {
         if (unsubmitted.length > 0) {
           lines.push(`❌ รายชื่อนักศึกษาที่ยังไม่ส่งงาน / ลิงก์มีปัญหา (${unsubmitted.length} คน)`);
@@ -407,29 +567,9 @@
           btn.textContent = originalText;
           btn.classList.remove("copied");
         }, 2500);
-      } catch (err) {
+      } catch {
         prompt("คัดลอกข้อความด้านล่างนี้ไปวางในแชท:", message);
       }
-    }
-
-    document.getElementById("copy-notice-btn").addEventListener("click", copyNoticeText);
-
-    document.querySelectorAll(".vp-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".vp-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        if (btn.dataset.vp === "mobile") {
-          modalBodyEl.classList.add("mobile-mode");
-        } else {
-          modalBodyEl.classList.remove("mobile-mode");
-        }
-      });
-    });
-
-    function openModalById(studentId) {
-      const idx = submittedQueue.findIndex(s => s.id === studentId);
-      if (idx === -1) return;
-      showModalAtIndex(idx);
     }
 
     function showModalAtIndex(idx) {
@@ -439,24 +579,26 @@
       const pageUrl = getPageUrl(s);
 
       document.getElementById("m-counter").textContent = `${idx + 1} / ${submittedQueue.length}`;
-      const modalMeta = [s.subject, s.assignment && s.assignment !== "ทั่วไป" ? s.assignment : "", s.section].filter(Boolean);
+      const modalMeta = [s.subject, s.assignment, s.section].filter(Boolean);
       document.getElementById("m-sec").textContent = modalMeta.join(" · ");
       document.getElementById("m-title").textContent = `${s.id} - ${s.name}`;
       document.getElementById("m-newtab").href = pageUrl;
 
       const auditBar = document.getElementById("m-audit-bar");
       if (s.audit) {
+        auditBar.style.display = "flex";
         if (s.audit.missingItems.length === 0) {
           auditBar.innerHTML = `<span style="color:#4ade80; font-weight:bold;">✅ โครงสร้าง HTML ครบถ้วน (${s.audit.passed}/${s.audit.total})</span>`;
         } else {
           auditBar.innerHTML = `<span style="color:#fbbf24; font-weight:bold;">⚠️ ผ่าน ${s.audit.passed}/${s.audit.total} รายการ — จุดที่ขาด/พบปัญหา: ${s.audit.missingItems.join(", ")}</span>`;
         }
       } else {
-        auditBar.innerHTML = "";
+        auditBar.style.display = "none";
       }
 
       document.getElementById("m-prev").disabled = idx === 0;
       document.getElementById("m-next").disabled = idx === submittedQueue.length - 1;
+      document.getElementById("m-random").disabled = submittedQueue.length <= 1;
 
       if (s.iframeBlocked) {
         iframeEl.style.display = "none";
@@ -484,21 +626,6 @@
       fallbackEl.classList.remove("open");
       currentModalIndex = -1;
     }
-
-    document.getElementById("m-prev").addEventListener("click", () => showModalAtIndex(currentModalIndex - 1));
-    document.getElementById("m-next").addEventListener("click", () => showModalAtIndex(currentModalIndex + 1));
-    document.getElementById("m-close").addEventListener("click", closeModal);
-
-    modalEl.addEventListener("click", (e) => {
-      if (e.target === modalEl) closeModal();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (!modalEl.classList.contains("open")) return;
-      if (e.key === "Escape") closeModal();
-      if (e.key === "ArrowLeft" && currentModalIndex > 0) showModalAtIndex(currentModalIndex - 1);
-      if (e.key === "ArrowRight" && currentModalIndex < submittedQueue.length - 1) showModalAtIndex(currentModalIndex + 1);
-    });
 
     function exportToCSV() {
       const dataToExport = getFilteredData();
@@ -550,89 +677,55 @@
       const url = URL.createObjectURL(blob);
 
       const dateStr = new Date().toISOString().slice(0, 10);
-      const subLabel = currentSubject === "all" ? "all-subjects" : currentSubject;
-      const assignLabel = currentAssignment === "all" ? "all-assignments" : currentAssignment;
       const secLabel = currentSection === "all" ? "all-sections" : currentSection;
       const a = document.createElement("a");
       a.href = url;
-      a.download = `submissions_${subLabel}_${assignLabel}_${secLabel}_${currentFilter}_${dateStr}.csv`;
+      a.download = `submissions_${currentSubject}_${currentAssignment}_${secLabel}_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
+    document.getElementById("sidebar-toggle").addEventListener("click", () => {
+      sidebarEl.classList.toggle("open");
+    });
+    document.getElementById("present-btn").addEventListener("click", () => {
+      if (submittedQueue.length > 0) showModalAtIndex(0);
+    });
+    document.getElementById("copy-lock-btn").addEventListener("click", copyLockedLink);
+    document.getElementById("copy-notice-btn").addEventListener("click", copyNoticeText);
     document.getElementById("export-btn").addEventListener("click", exportToCSV);
 
-    function syncQueryParams() {
-      const params = new URLSearchParams(window.location.search);
-      if (currentSubject === "all") params.delete("subject");
-      else params.set("subject", currentSubject);
-      if (currentAssignment === "all") params.delete("assignment");
-      else params.set("assignment", currentAssignment);
-      const qs = params.toString();
-      history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
-    }
-
-    function populateAssignments() {
-      const prev = assignmentEl.value;
-      assignmentEl.innerHTML = `<option value="all">ทุกงาน (All Assignments)</option>`;
-      const scoped = currentSubject === "all"
-        ? allStudents
-        : allStudents.filter(s => (s.subject || "ทั่วไป") === currentSubject);
-      const assignments = [...new Set(scoped.map(s => s.assignment || "ทั่วไป"))];
-      assignments.forEach(a => {
-        const opt = document.createElement("option");
-        opt.value = a;
-        opt.textContent = a;
-        assignmentEl.appendChild(opt);
+    document.querySelectorAll(".vp-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".vp-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        modalBodyEl.classList.toggle("mobile-mode", btn.dataset.vp === "mobile");
       });
-      if (assignments.includes(prev)) {
-        assignmentEl.value = prev;
-        currentAssignment = prev;
-      } else {
-        assignmentEl.value = "all";
-        currentAssignment = "all";
-      }
-    }
-
-    function populateSections() {
-      const prev = sectionEl.value;
-      sectionEl.innerHTML = `<option value="all">ทุกกลุ่มเรียน (All Sections)</option>`;
-      const scoped = allStudents.filter(s => {
-        if (currentSubject !== "all" && (s.subject || "ทั่วไป") !== currentSubject) return false;
-        if (currentAssignment !== "all" && (s.assignment || "ทั่วไป") !== currentAssignment) return false;
-        return true;
-      });
-      const sections = [...new Set(scoped.map(s => s.section))];
-      sections.forEach(sec => {
-        const opt = document.createElement("option");
-        opt.value = sec;
-        opt.textContent = sec;
-        sectionEl.appendChild(opt);
-      });
-      if (sections.includes(prev)) {
-        sectionEl.value = prev;
-        currentSection = prev;
-      } else {
-        sectionEl.value = "all";
-        currentSection = "all";
-      }
-    }
-
-    subjectEl.addEventListener("change", (e) => {
-      currentSubject = e.target.value;
-      populateAssignments();
-      populateSections();
-      syncQueryParams();
-      render();
     });
 
-    assignmentEl.addEventListener("change", (e) => {
-      currentAssignment = e.target.value;
-      populateSections();
-      syncQueryParams();
-      render();
+    document.getElementById("m-prev").addEventListener("click", () => showModalAtIndex(currentModalIndex - 1));
+    document.getElementById("m-next").addEventListener("click", () => showModalAtIndex(currentModalIndex + 1));
+    document.getElementById("m-random").addEventListener("click", () => {
+      if (submittedQueue.length <= 1) return;
+      let next = currentModalIndex;
+      while (next === currentModalIndex) {
+        next = Math.floor(Math.random() * submittedQueue.length);
+      }
+      showModalAtIndex(next);
+    });
+    document.getElementById("m-close").addEventListener("click", closeModal);
+
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!modalEl.classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft" && currentModalIndex > 0) showModalAtIndex(currentModalIndex - 1);
+      if (e.key === "ArrowRight" && currentModalIndex < submittedQueue.length - 1) showModalAtIndex(currentModalIndex + 1);
     });
 
     sectionEl.addEventListener("change", (e) => {
@@ -652,6 +745,11 @@
     searchEl.addEventListener("input", render);
 
     const paramsInit = new URLSearchParams(window.location.search);
+    if (paramsInit.get("lock") === "1") {
+      isLocked = true;
+      document.body.classList.add("locked-mode");
+    }
+
     const apiParam = paramsInit.get("api");
     if (apiParam) localStorage.setItem("showcase_api_url", apiParam);
     const activeApiUrl = LIVE_API_URL || apiParam || localStorage.getItem("showcase_api_url") || "";
@@ -665,42 +763,34 @@
         allStudents = data.students || [];
 
         if (data.mode === "live" || activeApiUrl) {
-          document.getElementById("live-badge").style.display = "block";
+          document.getElementById("live-badge").style.display = "inline-block";
           const hasAnyAudit = allStudents.some(s => Boolean(s.audit));
           if (!hasAnyAudit) {
             document.getElementById("btn-needs-fix").style.display = "none";
           }
         }
 
-        const subjects = data.subjects || [...new Set(allStudents.map(s => s.subject || "ทั่วไป"))];
-        subjects.forEach(sub => {
-          const opt = document.createElement("option");
-          opt.value = sub;
-          opt.textContent = sub;
-          subjectEl.appendChild(opt);
-        });
-
-        const params = new URLSearchParams(window.location.search);
-        const urlSub = params.get("subject");
-        if (urlSub && subjects.includes(urlSub)) {
-          currentSubject = urlSub;
-          subjectEl.value = urlSub;
+        if (allStudents.length > 0) {
+          const urlSub = paramsInit.get("subject");
+          const urlAssign = paramsInit.get("assignment");
+          const matchPair = allStudents.find(s =>
+            (!urlSub || (s.subject || "ทั่วไป") === urlSub) &&
+            (!urlAssign || (s.assignment || "ทั่วไป") === urlAssign)
+          );
+          const fallbackStudent = allStudents[allStudents.length - 1];
+          const chosen = matchPair || fallbackStudent;
+          currentSubject = chosen.subject || "ทั่วไป";
+          currentAssignment = chosen.assignment || "ทั่วไป";
         }
-
-        populateAssignments();
-        const urlAssign = params.get("assignment");
-        if (urlAssign && [...assignmentEl.options].some(o => o.value === urlAssign)) {
-          currentAssignment = urlAssign;
-          assignmentEl.value = urlAssign;
-        }
-
-        populateSections();
 
         if (data.extraFolders && data.extraFolders.length > 0) {
           const extraBox = document.getElementById("extra-box");
           extraBox.style.display = "block";
           extraBox.textContent = "⚠️ พบโฟลเดอร์ที่รหัสไม่ตรงกับ roster.csv: " + data.extraFolders.join(", ");
         }
+
+        buildSidebar();
+        populateSections();
         render();
       });
   </script>
