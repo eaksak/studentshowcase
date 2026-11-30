@@ -17,7 +17,7 @@
 
     .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
     #search { flex: 1; min-width: 180px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
-    #subject-filter, #section-filter { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: white; color: #1e293b; cursor: pointer; }
+    #subject-filter, #assignment-filter, #section-filter { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: white; color: #1e293b; cursor: pointer; }
     .filter-btn { padding: 10px 14px; border: 1px solid #cbd5e1; background: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
     .filter-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
     .filter-btn.warn-btn.active { background: #d97706; border-color: #d97706; color: white; }
@@ -54,6 +54,7 @@
     .id { font-size: 13px; color: #64748b; font-weight: bold; }
     .sec-tag { font-size: 11px; background: #e0e7ff; color: #3730a3; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
     .sub-tag { font-size: 11px; background: #f3e8ff; color: #6b21a8; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .assign-tag { font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
     .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: bold; white-space: nowrap; }
     .badge.submitted { background: #dcfce7; color: #15803d; }
     .badge.missing { background: #fee2e2; color: #b91c1c; }
@@ -120,6 +121,9 @@
     <select id="subject-filter">
       <option value="all">ทุกรายวิชา (All Subjects)</option>
     </select>
+    <select id="assignment-filter">
+      <option value="all">ทุกงาน (All Assignments)</option>
+    </select>
     <select id="section-filter">
       <option value="all">ทุกกลุ่มเรียน (All Sections)</option>
     </select>
@@ -174,6 +178,7 @@
     let allStudents = [];
     let currentFilter = "all";
     let currentSubject = "all";
+    let currentAssignment = "all";
     let currentSection = "all";
     let cacheBuster = Date.now();
 
@@ -183,6 +188,7 @@
     const listEl = document.getElementById("list");
     const searchEl = document.getElementById("search");
     const subjectEl = document.getElementById("subject-filter");
+    const assignmentEl = document.getElementById("assignment-filter");
     const sectionEl = document.getElementById("section-filter");
     const modalEl = document.getElementById("preview-modal");
     const modalBodyEl = document.getElementById("modal-body");
@@ -209,6 +215,7 @@
     function getScopeStudents() {
       return allStudents.filter(s => {
         if (currentSubject !== "all" && (s.subject || "ทั่วไป") !== currentSubject) return false;
+        if (currentAssignment !== "all" && (s.assignment || "ทั่วไป") !== currentAssignment) return false;
         if (currentSection !== "all" && s.section !== currentSection) return false;
         return true;
       });
@@ -224,7 +231,11 @@
     function getFilteredData() {
       const q = searchEl.value.toLowerCase();
       return getScopeStudents().filter(s => {
-        const matchText = s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.subject || "").toLowerCase().includes(q);
+        const matchText =
+          s.id.toLowerCase().includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          (s.subject || "").toLowerCase().includes(q) ||
+          (s.assignment || "").toLowerCase().includes(q);
         if (!matchText) return false;
 
         if (currentFilter === "submitted") return s.status === "submitted";
@@ -243,6 +254,7 @@
 
       const scopeParts = [];
       if (currentSubject !== "all") scopeParts.push(currentSubject);
+      if (currentAssignment !== "all") scopeParts.push(currentAssignment);
       if (currentSection !== "all") scopeParts.push(currentSection);
       document.getElementById("l-total").textContent = scopeParts.length === 0
         ? "นักศึกษาทั้งหมด"
@@ -289,6 +301,7 @@
         const subIdx = s.status === "submitted" ? submittedQueue.indexOf(s) : -1;
         const clickAttr = subIdx !== -1 ? `onclick="showModalAtIndex(${subIdx})"` : "";
         const subTagHtml = s.subject ? `<span class="sub-tag">${s.subject}</span>` : "";
+        const assignTagHtml = s.assignment && s.assignment !== "ทั่วไป" ? `<span class="assign-tag">${s.assignment}</span>` : "";
         const subtitleHtml = s.pageTitle
           ? `<div class="page-title">หัวข้อ: ${s.pageTitle}</div>`
           : (s.url && s.status === "submitted" ? `<div class="page-title">${s.url}</div>` : "");
@@ -305,6 +318,7 @@
                   <div class="meta-left">
                     <span class="id">${s.id}</span>
                     ${subTagHtml}
+                    ${assignTagHtml}
                     <span class="sec-tag">${s.section}</span>
                   </div>
                   <span class="badge ${s.status}">${statusText[s.status]}</span>
@@ -327,6 +341,7 @@
       const needsFix = targetStudents.filter(isNeedsFix);
 
       const subHeader = currentSubject === "all" ? "ทุกรายวิชา" : currentSubject;
+      const assignHeader = currentAssignment === "all" ? "ทุกงาน" : currentAssignment;
       const secHeader = currentSection === "all" ? "ทุกกลุ่มเรียน" : currentSection;
       const todayThai = new Date().toLocaleDateString("th-TH", {
         year: "numeric", month: "short", day: "numeric"
@@ -334,7 +349,7 @@
       const pageUrl = window.location.href.split("#")[0];
 
       let lines = [
-        `📢 แจ้งเตือนสถานะการส่งงานเว็บเพจ (${subHeader} / ${secHeader})`,
+        `📢 แจ้งเตือนสถานะการส่งงานเว็บเพจ (${subHeader} / ${assignHeader} / ${secHeader})`,
         `ข้อมูล ณ วันที่ ${todayThai}`,
         ``
       ];
@@ -410,7 +425,8 @@
       const pageUrl = getPageUrl(s);
 
       document.getElementById("m-counter").textContent = `${idx + 1} / ${submittedQueue.length}`;
-      document.getElementById("m-sec").textContent = s.subject ? `${s.subject} · ${s.section}` : s.section;
+      const modalMeta = [s.subject, s.assignment && s.assignment !== "ทั่วไป" ? s.assignment : "", s.section].filter(Boolean);
+      document.getElementById("m-sec").textContent = modalMeta.join(" · ");
       document.getElementById("m-title").textContent = `${s.id} - ${s.name}`;
       document.getElementById("m-newtab").href = pageUrl;
 
@@ -479,6 +495,7 @@
 
       const headers = [
         "รายวิชา",
+        "งานที่",
         "กลุ่มเรียน",
         "รหัสนักศึกษา",
         "ชื่อ-นามสกุล",
@@ -501,6 +518,7 @@
 
         return [
           escapeCSV(s.subject || "ทั่วไป"),
+          escapeCSV(s.assignment || "ทั่วไป"),
           escapeCSV(s.section),
           escapeCSV(s.id),
           escapeCSV(s.name),
@@ -519,10 +537,11 @@
 
       const dateStr = new Date().toISOString().slice(0, 10);
       const subLabel = currentSubject === "all" ? "all-subjects" : currentSubject;
+      const assignLabel = currentAssignment === "all" ? "all-assignments" : currentAssignment;
       const secLabel = currentSection === "all" ? "all-sections" : currentSection;
       const a = document.createElement("a");
       a.href = url;
-      a.download = `submissions_${subLabel}_${secLabel}_${currentFilter}_${dateStr}.csv`;
+      a.download = `submissions_${subLabel}_${assignLabel}_${secLabel}_${currentFilter}_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -531,12 +550,46 @@
 
     document.getElementById("export-btn").addEventListener("click", exportToCSV);
 
-    function populateSections() {
-      const prev = sectionEl.value;
-      sectionEl.innerHTML = `<option value="all">ทุกกลุ่มเรียน (All Sections)</option>`;
+    function syncQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (currentSubject === "all") params.delete("subject");
+      else params.set("subject", currentSubject);
+      if (currentAssignment === "all") params.delete("assignment");
+      else params.set("assignment", currentAssignment);
+      const qs = params.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    }
+
+    function populateAssignments() {
+      const prev = assignmentEl.value;
+      assignmentEl.innerHTML = `<option value="all">ทุกงาน (All Assignments)</option>`;
       const scoped = currentSubject === "all"
         ? allStudents
         : allStudents.filter(s => (s.subject || "ทั่วไป") === currentSubject);
+      const assignments = [...new Set(scoped.map(s => s.assignment || "ทั่วไป"))];
+      assignments.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a;
+        opt.textContent = a;
+        assignmentEl.appendChild(opt);
+      });
+      if (assignments.includes(prev)) {
+        assignmentEl.value = prev;
+        currentAssignment = prev;
+      } else {
+        assignmentEl.value = "all";
+        currentAssignment = "all";
+      }
+    }
+
+    function populateSections() {
+      const prev = sectionEl.value;
+      sectionEl.innerHTML = `<option value="all">ทุกกลุ่มเรียน (All Sections)</option>`;
+      const scoped = allStudents.filter(s => {
+        if (currentSubject !== "all" && (s.subject || "ทั่วไป") !== currentSubject) return false;
+        if (currentAssignment !== "all" && (s.assignment || "ทั่วไป") !== currentAssignment) return false;
+        return true;
+      });
       const sections = [...new Set(scoped.map(s => s.section))];
       sections.forEach(sec => {
         const opt = document.createElement("option");
@@ -555,12 +608,16 @@
 
     subjectEl.addEventListener("change", (e) => {
       currentSubject = e.target.value;
-      const params = new URLSearchParams(window.location.search);
-      if (currentSubject === "all") params.delete("subject");
-      else params.set("subject", currentSubject);
-      const qs = params.toString();
-      history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+      populateAssignments();
       populateSections();
+      syncQueryParams();
+      render();
+    });
+
+    assignmentEl.addEventListener("change", (e) => {
+      currentAssignment = e.target.value;
+      populateSections();
+      syncQueryParams();
       render();
     });
 
@@ -593,10 +650,18 @@
           subjectEl.appendChild(opt);
         });
 
-        const urlSub = new URLSearchParams(window.location.search).get("subject");
+        const params = new URLSearchParams(window.location.search);
+        const urlSub = params.get("subject");
         if (urlSub && subjects.includes(urlSub)) {
           currentSubject = urlSub;
           subjectEl.value = urlSub;
+        }
+
+        populateAssignments();
+        const urlAssign = params.get("assignment");
+        if (urlAssign && [...assignmentEl.options].some(o => o.value === urlAssign)) {
+          currentAssignment = urlAssign;
+          assignmentEl.value = urlAssign;
         }
 
         populateSections();

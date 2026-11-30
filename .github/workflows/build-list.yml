@@ -7,6 +7,7 @@ on:
       - 'students/**'
       - 'roster.csv'
       - 'rosters/**'
+      - 'assignments.csv'
       - '.github/workflows/build-list.yml'
   workflow_dispatch:
   schedule:
@@ -36,6 +37,7 @@ jobs:
       - name: Audit HTML, generate students.json and capture screenshots
         env:
           SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
+          ROSTER_CSV_URL: ${{ vars.ROSTER_CSV_URL }}
         run: |
           node -e '
             const fs = require("fs");
@@ -183,24 +185,26 @@ jobs:
                 .replace(/^_+|_+$/g, "") || "subject";
             }
 
-            async function fetchSheetUrls(sheetCsvUrl) {
-              const map = new Map();
-              if (!sheetCsvUrl) return map;
+            async function fetchSheetData(sheetCsvUrl) {
+              const urls = new Map();
+              const discoveredAssignments = new Map();
+              if (!sheetCsvUrl) return { urls, discoveredAssignments };
               try {
                 const res = await fetch(sheetCsvUrl, { redirect: "follow" });
                 if (!res.ok) {
                   console.log(`Warning: failed to fetch SHEET_CSV_URL (HTTP ${res.status})`);
-                  return map;
+                  return { urls, discoveredAssignments };
                 }
                 const text = (await res.text()).replace(/^\uFEFF/, "");
                 const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
-                if (lines.length < 2) return map;
+                if (lines.length < 2) return { urls, discoveredAssignments };
 
                 const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
                 const hasTimestamp = headers[0] && /timestamp|ประทับเวลา/.test(headers[0]);
                 let idCol = headers.findIndex(h => /\bid\b|รหัส/.test(h));
                 let urlCol = headers.findIndex(h => /url|link|ลิงก์|เว็บ/.test(h));
                 let subjectCol = headers.findIndex(h => /subject|course|วิชา|รายวิชา/.test(h));
+                let assignCol = headers.findIndex(h => /assignment|assign|งานที่|ชิ้นงาน|\bref\b/.test(h));
                 if (idCol === -1) idCol = hasTimestamp ? 1 : 0;
                 if (urlCol === -1) urlCol = hasTimestamp ? 2 : 1;
 
@@ -208,26 +212,28 @@ jobs:
                   const cols = parseCsvLine(lines[i]);
                   const id = (cols[idCol] || "").trim();
                   const url = (cols[urlCol] || "").trim();
-                  const subject = subjectCol !== -1 ? (cols[subjectCol] || "").trim().toLowerCase() : "";
+                  const subject = subjectCol !== -1 ? (cols[subjectCol] || "").trim() : "";
+                  const assignment = assignCol !== -1 ? (cols[assignCol] || "").trim() : "";
                   if (id && url) {
-                    if (subject) map.set(`${subject}::${id}`, url);
-                    else map.set(`*::${id}`, url);
+                    const subKey = subject ? subject.toLowerCase() : "*";
+                    const assignKey = assignment ? assignment.toLowerCase() : "*";
+                    urls.set(`${subKey}::${assignKey}::${id}`, url);
+                    if (assignment) {
+                      if (!discoveredAssignments.has(subKey)) discoveredAssignments.set(subKey, new Set());
+                      discoveredAssignments.get(subKey).add(assignment);
+                    }
                   }
                 }
-                console.log(`Loaded ${map.size} student URLs from Google Sheet.`);
+                console.log(`Loaded ${urls.size} student URLs from Google Sheet.`);
               } catch (err) {
                 console.log("Warning: error fetching SHEET_CSV_URL:", err.message);
               }
-              return map;
+              return { urls, discoveredAssignments };
             }
 
-            function readRosterCsv(filePath, defaultSubject, sheetUrls) {
+            function parseRosterText(text, defaultSubject) {
               const items = [];
-              if (!fs.existsSync(filePath)) return items;
-              const lines = fs.readFileSync(filePath, "utf8")
-                .replace(/^\uFEFF/, "")
-                .split(/\r?\n/)
-                .filter(line => line.trim() !== "");
+              const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(line => line.trim() !== "");
               if (lines.length < 2) return items;
 
               const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
@@ -236,6 +242,7 @@ jobs:
               const secCol = headers.findIndex(h => /section|group|กลุ่ม/.test(h));
               const urlCol = headers.findIndex(h => /url|link|ลิงก์|เว็บ/.test(h));
               const subCol = headers.findIndex(h => /subject|course|วิชา|รายวิชา/.test(h));
+              const assignCol = headers.findIndex(h => /assignment|assign|งาน/.test(h));
 
               const iCol = idCol !== -1 ? idCol : 0;
               const nCol = nameCol !== -1 ? nameCol : 1;
@@ -250,12 +257,28 @@ jobs:
                 const section = (cols[sCol] || "").trim() || "ไม่ระบุกลุ่ม";
                 const manualUrl = (cols[uCol] || "").trim();
                 const subject = (cols[jCol] || "").trim() || defaultSubject;
-                const sheetUrl = sheetUrls.get(`${subject.toLowerCase()}::${id}`) || sheetUrls.get(`*::${id}`) || "";
-                const rawUrl = manualUrl || sheetUrl;
+                const assignRaw = assignCol !== -1 ? (cols[assignCol] || "").trim() : "";
+                const assignments = assignRaw ? assignRaw.split(/[;|]/).map(a => a.trim()).filter(Boolean) : [];
 
-                if (id) items.push({ id, name: name || id, section, subject, rawUrl });
+                if (id) items.push({ id, name: name || id, section, subject, manualUrl, assignments });
               }
               return items;
+            }
+
+            function readAssignmentsCsv(filePath) {
+              const map = new Map();
+              if (!fs.existsSync(filePath)) return map;
+              const lines = fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim() !== "");
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                const subject = (cols[0] || "").trim().toLowerCase();
+                const assignment = (cols[1] || "").trim();
+                if (subject && assignment) {
+                  if (!map.has(subject)) map.set(subject, new Set());
+                  map.get(subject).add(assignment);
+                }
+              }
+              return map;
             }
 
             (async () => {
@@ -263,22 +286,78 @@ jobs:
               const previewsDir = "./previews";
               const rosterPath = "./roster.csv";
               const rostersDir = "./rosters";
+              const assignmentsPath = "./assignments.csv";
 
               if (!fs.existsSync(studentsDir)) fs.mkdirSync(studentsDir);
               if (!fs.existsSync(previewsDir)) fs.mkdirSync(previewsDir);
 
-              const sheetUrls = await fetchSheetUrls((process.env.SHEET_CSV_URL || "").trim());
+              const sheetData = await fetchSheetData((process.env.SHEET_CSV_URL || "").trim());
+              const declaredAssignments = readAssignmentsCsv(assignmentsPath);
 
-              let roster = [];
+              let baseRoster = [];
+              const remoteRosterUrl = (process.env.ROSTER_CSV_URL || "").trim();
+              if (remoteRosterUrl) {
+                try {
+                  const res = await fetch(remoteRosterUrl, { redirect: "follow" });
+                  if (res.ok) {
+                    const remoteItems = parseRosterText(await res.text(), "ทั่วไป");
+                    baseRoster.push(...remoteItems);
+                    console.log(`Loaded ${remoteItems.length} students from ROSTER_CSV_URL.`);
+                  } else {
+                    console.log(`Warning: failed to fetch ROSTER_CSV_URL (HTTP ${res.status})`);
+                  }
+                } catch (err) {
+                  console.log("Warning: error fetching ROSTER_CSV_URL:", err.message);
+                }
+              }
+
               if (fs.existsSync(rostersDir) && fs.statSync(rostersDir).isDirectory()) {
                 const csvFiles = fs.readdirSync(rostersDir).filter(f => f.toLowerCase().endsWith(".csv")).sort();
                 for (const file of csvFiles) {
                   const defaultSub = path.basename(file, path.extname(file));
-                  roster.push(...readRosterCsv(path.join(rostersDir, file), defaultSub, sheetUrls));
+                  baseRoster.push(...parseRosterText(fs.readFileSync(path.join(rostersDir, file), "utf8"), defaultSub));
                 }
               }
-              if (fs.existsSync(rosterPath)) {
-                roster.push(...readRosterCsv(rosterPath, "ทั่วไป", sheetUrls));
+              if (baseRoster.length === 0 && fs.existsSync(rosterPath)) {
+                baseRoster.push(...parseRosterText(fs.readFileSync(rosterPath, "utf8"), "ทั่วไป"));
+              }
+
+              const subjectAssignments = new Map();
+              for (const item of baseRoster) {
+                const subKey = item.subject.toLowerCase();
+                if (!subjectAssignments.has(subKey)) subjectAssignments.set(subKey, new Set());
+                for (const a of item.assignments) subjectAssignments.get(subKey).add(a);
+                if (declaredAssignments.has(subKey)) {
+                  for (const a of declaredAssignments.get(subKey)) subjectAssignments.get(subKey).add(a);
+                }
+                if (sheetData.discoveredAssignments.has(subKey)) {
+                  for (const a of sheetData.discoveredAssignments.get(subKey)) subjectAssignments.get(subKey).add(a);
+                }
+              }
+
+              const roster = [];
+              for (const item of baseRoster) {
+                const subKey = item.subject.toLowerCase();
+                const assignSet = subjectAssignments.get(subKey);
+                const assignList = assignSet && assignSet.size > 0 ? [...assignSet] : ["ทั่วไป"];
+                for (const assignment of assignList) {
+                  const assignKey = assignment.toLowerCase();
+                  const sheetUrl =
+                    sheetData.urls.get(`${subKey}::${assignKey}::${item.id}`) ||
+                    sheetData.urls.get(`${subKey}::*::${item.id}`) ||
+                    sheetData.urls.get(`*::${assignKey}::${item.id}`) ||
+                    sheetData.urls.get(`*::*::${item.id}`) ||
+                    "";
+                  const rawUrl = item.manualUrl || sheetUrl;
+                  roster.push({
+                    id: item.id,
+                    name: item.name,
+                    section: item.section,
+                    subject: item.subject,
+                    assignment,
+                    rawUrl
+                  });
+                }
               }
 
               const mimeTypes = {
@@ -315,7 +394,7 @@ jobs:
               for (const student of roster) {
                 const folderPath = path.join(studentsDir, student.id);
                 const indexPath = path.join(folderPath, "index.html");
-                const previewFileName = `${safeSlug(student.subject)}_${student.id}.jpg`;
+                const previewFileName = `${safeSlug(student.subject)}_${safeSlug(student.assignment)}_${student.id}.jpg`;
                 const previewPath = path.join(previewsDir, previewFileName);
 
                 const hasFolder = fs.existsSync(folderPath) && fs.statSync(folderPath).isDirectory();
@@ -405,6 +484,7 @@ jobs:
                   name: student.name,
                   section: student.section,
                   subject: student.subject,
+                  assignment: student.assignment,
                   url: finalUrl,
                   source,
                   status,
@@ -421,6 +501,7 @@ jobs:
               server.close();
 
               const subjects = [...new Set(result.map(r => r.subject))];
+              const assignments = [...new Set(result.map(r => r.assignment))];
               const sections = [...new Set(result.map(r => r.section))];
               const extraFolders = fs.readdirSync(studentsDir, { withFileTypes: true })
                 .filter(d => d.isDirectory() && !rosterIds.has(d.name))
@@ -429,6 +510,7 @@ jobs:
               const output = {
                 updatedAt: new Date().toISOString(),
                 subjects,
+                assignments,
                 sections,
                 students: result,
                 extraFolders
