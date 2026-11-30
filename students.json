@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T10:13:58.353Z",
+  "updatedAt": "2026-11-30T10:32:30.930Z",
   "subjects": [
     "ทั่วไป"
   ],
@@ -15,15 +15,28 @@
       "name": "นางสาวบุณญาพร อภินันท์จารุพงศ์",
       "section": "กลุ่ม 1",
       "subject": "ทั่วไป",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "url": "https://eaksak.github.io/studentshowcase/students/67001/index.html",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "67001 - ตัวอย่างผลงานนักศึกษา",
+      "hasPreview": true,
+      "previewPath": "previews/subject_21268.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21269",
