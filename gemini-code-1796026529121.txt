@@ -1,0 +1,9 @@
+student-showcase/
+├── .github/
+│   └── workflows/
+│       └── build-list.yml       <-- 1. ระบบอัตโนมัติ (เช็กชื่อ, ตรวจแท็ก HTML, จับภาพปก)
+├── index.html                   <-- 2. หน้าหลัก (ตารางรวม, Modal Preview, Export CSV, คัดลอกประกาศ)
+├── roster.csv                   <-- 3. รายชื่อนักศึกษาทั้งหมด (id,name,section)
+├── extract-classroom.ps1        <-- 4. สคริปต์แตกไฟล์จาก Google Classroom + Push อัตโนมัติ (Windows)
+├── .gitignore                   <-- 5. กันไฟล์ .zip ก้อนใหญ่และไฟล์ชั่วคราวหลุดขึ้น Git
+└── students/                    <-- 6. โฟลเดอร์เก็บงานนักศึกษา (เช่น students/67001/index.html)

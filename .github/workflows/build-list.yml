@@ -1,0 +1,359 @@
+name: Auto Check, HTML Audit & Screenshot Student Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'students/**'
+      - 'roster.csv'
+      - '.github/workflows/build-list.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-audit-screenshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright Chromium
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install chromium
+
+      - name: Audit HTML, generate students.json and capture screenshots
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const http = require("http");
+            const { chromium } = require("playwright");
+
+            function parseCsvLine(line) {
+              const cols = [];
+              let current = "";
+              let inQuotes = false;
+              for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === "\"") {
+                  if (inQuotes && line[i + 1] === "\"") {
+                    current += "\"";
+                    i++;
+                  } else {
+                    inQuotes = !inQuotes;
+                  }
+                } else if (ch === "," && !inQuotes) {
+                  cols.push(current);
+                  current = "";
+                } else {
+                  current += ch;
+                }
+              }
+              cols.push(current);
+              return cols;
+            }
+
+            function normalizeStudentUrl(rawUrl) {
+              const trimmed = (rawUrl || "").trim();
+              if (!trimmed) return { url: "", error: null, isGithubRepo: false };
+              const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+              try {
+                const parsed = new URL(withScheme);
+                if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+                  return { url: withScheme, error: "รองรับเฉพาะลิงก์ http/https", isGithubRepo: false };
+                }
+                const host = parsed.hostname.toLowerCase();
+                const isGithubRepo = host === "github.com" || host === "www.github.com";
+                return { url: parsed.toString(), error: null, isGithubRepo };
+              } catch {
+                return { url: trimmed, error: "รูปแบบลิงก์ไม่ถูกต้อง", isGithubRepo: false };
+              }
+            }
+
+            function buildAuditSummary(checks, hasImgTag, brokenImages, extraWarnings = []) {
+              const passed = Object.values(checks).filter(Boolean).length;
+              const total = Object.keys(checks).length;
+
+              const missingItems = [];
+              if (!checks.title) missingItems.push("ไม่มี <title>");
+              if (!checks.viewport) missingItems.push("ไม่มี meta viewport");
+              if (!checks.h1) missingItems.push("ไม่มี <h1>");
+              if (!hasImgTag) missingItems.push("ไม่มี <img>");
+              else if (brokenImages.length > 0) missingItems.push(`รูปเสีย (${brokenImages.join(", ")})`);
+              if (!checks.css) missingItems.push("ไม่มี CSS");
+              for (const w of extraWarnings) missingItems.push(w);
+
+              return { passed, total, checks, missingItems };
+            }
+
+            function auditHtml(htmlContent, studentFolder) {
+              const titleMatch = htmlContent.match(/<title[^>]*>([^<]+)<\/title>/i);
+              const hasTitle = Boolean(titleMatch && titleMatch[1].trim().length > 0);
+              const hasViewport = /<meta[^>]+name=["\x27]viewport["\x27][^>]*>/i.test(htmlContent);
+              const hasH1 = /<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(htmlContent);
+              const hasStyle = /<link[^>]+rel=["\x27]stylesheet["\x27][^>]*>|<style\b[^>]*>/i.test(htmlContent);
+
+              const imgMatches = [...htmlContent.matchAll(/<img[^>]+src=["\x27]([^"\x27]+)["\x27]/gi)];
+              const hasImgTag = imgMatches.length > 0;
+              let brokenImages = [];
+
+              for (const m of imgMatches) {
+                const src = m[1].trim();
+                if (!src.startsWith("http://") && !src.startsWith("https://") && !src.startsWith("data:")) {
+                  const cleanSrc = src.split("?")[0].split("#")[0];
+                  const localImgPath = path.join(studentFolder, cleanSrc);
+                  if (!fs.existsSync(localImgPath)) {
+                    brokenImages.push(cleanSrc);
+                  }
+                }
+              }
+
+              const checks = {
+                title: hasTitle,
+                viewport: hasViewport,
+                h1: hasH1,
+                img: hasImgTag && brokenImages.length === 0,
+                css: hasStyle
+              };
+
+              return buildAuditSummary(checks, hasImgTag, brokenImages);
+            }
+
+            async function auditLivePage(page, extraWarnings = []) {
+              const domResult = await page.evaluate(() => {
+                const title = (document.title || "").trim();
+                const hasTitle = title.length > 0;
+                const hasViewport = Boolean(document.querySelector("meta[name=\"viewport\"]"));
+                const hasH1 = Boolean(document.querySelector("h1"));
+                const hasStyle = Boolean(document.querySelector("link[rel=\"stylesheet\"], style"));
+
+                const imgs = Array.from(document.querySelectorAll("img"));
+                const hasImgTag = imgs.length > 0;
+                const brokenImages = imgs
+                  .filter(img => !img.complete || img.naturalWidth === 0)
+                  .map(img => img.getAttribute("src") || "image");
+
+                return { title, hasTitle, hasViewport, hasH1, hasStyle, hasImgTag, brokenImages };
+              });
+
+              const checks = {
+                title: domResult.hasTitle,
+                viewport: domResult.hasViewport,
+                h1: domResult.hasH1,
+                img: domResult.hasImgTag && domResult.brokenImages.length === 0,
+                css: domResult.hasStyle
+              };
+
+              return {
+                pageTitle: domResult.title,
+                audit: buildAuditSummary(checks, domResult.hasImgTag, domResult.brokenImages, extraWarnings)
+              };
+            }
+
+            function isIframeBlocked(headers) {
+              const xfo = (headers["x-frame-options"] || "").toLowerCase();
+              if (xfo.includes("deny") || xfo.includes("sameorigin")) return true;
+              const csp = (headers["content-security-policy"] || "").toLowerCase();
+              const faMatch = csp.match(/frame-ancestors\s+([^;]+)/i);
+              if (faMatch) {
+                const directive = faMatch[1].trim();
+                if (directive.includes("\x27none\x27") || directive.includes("\x27self\x27")) return true;
+              }
+              return false;
+            }
+
+            (async () => {
+              const studentsDir = "./students";
+              const previewsDir = "./previews";
+              const rosterPath = "./roster.csv";
+
+              if (!fs.existsSync(studentsDir)) fs.mkdirSync(studentsDir);
+              if (!fs.existsSync(previewsDir)) fs.mkdirSync(previewsDir);
+
+              let roster = [];
+              if (fs.existsSync(rosterPath)) {
+                const lines = fs.readFileSync(rosterPath, "utf8")
+                  .replace(/^\uFEFF/, "")
+                  .split(/\r?\n/)
+                  .filter(line => line.trim() !== "");
+
+                for (let i = 1; i < lines.length; i++) {
+                  const cols = parseCsvLine(lines[i]);
+                  const id = (cols[0] || "").trim();
+                  const name = (cols[1] || "").trim();
+                  const section = (cols[2] || "").trim() || "ไม่ระบุกลุ่ม";
+                  const rawUrl = (cols[3] || "").trim();
+
+                  if (id) roster.push({ id, name: name || id, section, rawUrl });
+                }
+              }
+
+              const mimeTypes = {
+                ".html": "text/html", ".css": "text/css", ".js": "application/javascript",
+                ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                ".gif": "image/gif", ".svg": "image/svg+xml", ".webp": "image/webp"
+              };
+
+              const server = http.createServer((req, res) => {
+                const safeUrl = decodeURIComponent(req.url.split("?")[0]);
+                let filePath = path.join(__dirname, safeUrl);
+                if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+                  filePath = path.join(filePath, "index.html");
+                }
+                if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+                  const ext = path.extname(filePath).toLowerCase();
+                  res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
+                  fs.createReadStream(filePath).pipe(res);
+                } else {
+                  res.writeHead(404);
+                  res.end("Not found");
+                }
+              });
+
+              await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+              const port = server.address().port;
+
+              const browser = await chromium.launch();
+              const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
+              const rosterIds = new Set(roster.map(r => r.id));
+              const result = [];
+
+              for (const student of roster) {
+                const folderPath = path.join(studentsDir, student.id);
+                const indexPath = path.join(folderPath, "index.html");
+                const previewPath = path.join(previewsDir, `${student.id}.jpg`);
+
+                const hasFolder = fs.existsSync(folderPath) && fs.statSync(folderPath).isDirectory();
+                const hasIndex = fs.existsSync(indexPath);
+
+                let status = "missing";
+                let source = "none";
+                let finalUrl = "";
+                let errorReason = "";
+                let iframeBlocked = false;
+                let pageTitle = "";
+                let hasPreview = false;
+                let audit = null;
+
+                const norm = normalizeStudentUrl(student.rawUrl);
+
+                if (student.rawUrl) {
+                  source = "url";
+                  finalUrl = norm.url;
+
+                  if (norm.error) {
+                    status = "incomplete";
+                    errorReason = norm.error;
+                    console.log(`Invalid URL [${student.id}]: ${norm.error}`);
+                  } else {
+                    try {
+                      const response = await page.goto(finalUrl, {
+                        waitUntil: "load",
+                        timeout: 15000
+                      });
+                      await page.waitForTimeout(800);
+
+                      if (!response || response.status() >= 400) {
+                        status = "incomplete";
+                        errorReason = response ? `HTTP ${response.status()}` : "ไม่สามารถเชื่อมต่อได้";
+                        console.log(`Unreachable [${student.id}]: ${errorReason}`);
+                      } else {
+                        status = "submitted";
+                        iframeBlocked = isIframeBlocked(response.headers());
+                        const extraWarnings = norm.isGithubRepo
+                          ? ["ลิงก์เป็น github.com (ไม่ใช่หน้าเว็บที่เผยแพร่)"]
+                          : [];
+
+                        const live = await auditLivePage(page, extraWarnings);
+                        pageTitle = live.pageTitle;
+                        audit = live.audit;
+
+                        await page.screenshot({ path: previewPath, type: "jpeg", quality: 75 });
+                        hasPreview = true;
+                        console.log(`Checked URL [${student.id}]: ${audit.passed}/${audit.total} (iframeBlocked=${iframeBlocked})`);
+                      }
+                    } catch (err) {
+                      status = "incomplete";
+                      errorReason = "เชื่อมต่อไม่ได้ / Timeout";
+                      console.log(`Failed URL [${student.id}]:`, err.message);
+                    }
+                  }
+                } else if (hasFolder && hasIndex) {
+                  source = "local";
+                  status = "submitted";
+                  const html = fs.readFileSync(indexPath, "utf8");
+                  const match = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+                  if (match && match[1].trim()) pageTitle = match[1].trim();
+
+                  audit = auditHtml(html, folderPath);
+
+                  try {
+                    await page.goto(`http://127.0.0.1:${port}/students/${student.id}/index.html`, {
+                      waitUntil: "networkidle",
+                      timeout: 10000
+                    });
+                    await page.waitForTimeout(300);
+                    await page.screenshot({ path: previewPath, type: "jpeg", quality: 75 });
+                    hasPreview = true;
+                    console.log(`Checked local [${student.id}]: ${audit.passed}/${audit.total}`);
+                  } catch (err) {
+                    console.log(`Failed screenshot for ${student.id}:`, err.message);
+                  }
+                } else if (hasFolder && !hasIndex) {
+                  source = "local";
+                  status = "incomplete";
+                  errorReason = "ขาดไฟล์ index.html";
+                }
+
+                result.push({
+                  id: student.id,
+                  name: student.name,
+                  section: student.section,
+                  url: finalUrl,
+                  source,
+                  status,
+                  errorReason,
+                  iframeBlocked,
+                  pageTitle,
+                  hasPreview,
+                  audit
+                });
+              }
+
+              await browser.close();
+              server.close();
+
+              const sections = [...new Set(result.map(r => r.section))];
+              const extraFolders = fs.readdirSync(studentsDir, { withFileTypes: true })
+                .filter(d => d.isDirectory() && !rosterIds.has(d.name))
+                .map(d => d.name);
+
+              const output = {
+                updatedAt: new Date().toISOString(),
+                sections,
+                students: result,
+                extraFolders
+              };
+
+              fs.writeFileSync("students.json", JSON.stringify(output, null, 2));
+              console.log("Audit & Screenshot complete!");
+            })();
+          '
+
+      - name: Commit and push results
+        run: |
+          rm -rf node_modules package.json package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add students.json previews/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update HTML audit, status, and screenshots" && git push)
