@@ -8,6 +8,8 @@ on:
       - 'roster.csv'
       - '.github/workflows/build-list.yml'
   workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
 
 permissions:
   contents: write
@@ -31,6 +33,8 @@ jobs:
           npx playwright install chromium
 
       - name: Audit HTML, generate students.json and capture screenshots
+        env:
+          SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
         run: |
           node -e '
             const fs = require("fs");
@@ -171,6 +175,39 @@ jobs:
               return false;
             }
 
+            async function fetchSheetUrls(sheetCsvUrl) {
+              const map = new Map();
+              if (!sheetCsvUrl) return map;
+              try {
+                const res = await fetch(sheetCsvUrl, { redirect: "follow" });
+                if (!res.ok) {
+                  console.log(`Warning: failed to fetch SHEET_CSV_URL (HTTP ${res.status})`);
+                  return map;
+                }
+                const text = (await res.text()).replace(/^\uFEFF/, "");
+                const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+                if (lines.length < 2) return map;
+
+                const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+                const hasTimestamp = headers[0] && /timestamp|ประทับเวลา/.test(headers[0]);
+                let idCol = headers.findIndex(h => /\bid\b|รหัส/.test(h));
+                let urlCol = headers.findIndex(h => /url|link|ลิงก์|เว็บ/.test(h));
+                if (idCol === -1) idCol = hasTimestamp ? 1 : 0;
+                if (urlCol === -1) urlCol = hasTimestamp ? 2 : 1;
+
+                for (let i = 1; i < lines.length; i++) {
+                  const cols = parseCsvLine(lines[i]);
+                  const id = (cols[idCol] || "").trim();
+                  const url = (cols[urlCol] || "").trim();
+                  if (id && url) map.set(id, url);
+                }
+                console.log(`Loaded ${map.size} student URLs from Google Sheet.`);
+              } catch (err) {
+                console.log("Warning: error fetching SHEET_CSV_URL:", err.message);
+              }
+              return map;
+            }
+
             (async () => {
               const studentsDir = "./students";
               const previewsDir = "./previews";
@@ -178,6 +215,8 @@ jobs:
 
               if (!fs.existsSync(studentsDir)) fs.mkdirSync(studentsDir);
               if (!fs.existsSync(previewsDir)) fs.mkdirSync(previewsDir);
+
+              const sheetUrls = await fetchSheetUrls((process.env.SHEET_CSV_URL || "").trim());
 
               let roster = [];
               if (fs.existsSync(rosterPath)) {
@@ -191,7 +230,8 @@ jobs:
                   const id = (cols[0] || "").trim();
                   const name = (cols[1] || "").trim();
                   const section = (cols[2] || "").trim() || "ไม่ระบุกลุ่ม";
-                  const rawUrl = (cols[3] || "").trim();
+                  const manualUrl = (cols[3] || "").trim();
+                  const rawUrl = manualUrl || sheetUrls.get(id) || "";
 
                   if (id) roster.push({ id, name: name || id, section, rawUrl });
                 }

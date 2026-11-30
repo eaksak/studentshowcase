@@ -17,12 +17,18 @@
 4. แก้ไขรายชื่อนักศึกษาในไฟล์ `roster.csv` (บันทึกแบบ UTF-8)
 
 ## การใช้งานประจำสัปดาห์
-### แบบที่ 1: ให้นักศึกษาส่งลิงก์เว็บ (URL)
-1. นำลิงก์เว็บเพจของนักศึกษา (เช่น `https://username.github.io/my-site/` หรือลิงก์ที่ไม่มี `https://` ระบบจะเติมให้) มาวางในคอลัมน์ `url` ของไฟล์ `roster.csv`
+### แบบที่ 1: ให้นักศึกษาส่งลิงก์ผ่าน Google Form → Google Sheet อัตโนมัติ (แนะนำ)
+1. สร้าง **Google Form** ให้มี 2 คำถาม: **รหัสนักศึกษา** (Short answer) และ **ลิงก์เว็บเพจ** (Short answer) แล้วผูกผลลัพธ์กับ **Google Sheet**
+2. ใน Google Sheet ไปที่ **File > Share > Publish to web** เลือกชีตคำตอบเป็น **Comma-separated values (.csv)** แล้วคัดลอกลิงก์ที่ได้ (`https://docs.google.com/spreadsheets/d/e/.../pub?output=csv`)
+3. บน GitHub ไปที่ **Settings > Secrets and variables > Actions > Variables > New repository variable** ตั้งชื่อ `SHEET_CSV_URL` แล้ววางลิงก์ CSV ลงไป
+4. ระบบจะซิงค์ลิงก์จาก Google Sheet อัตโนมัติทุกชั่วโมง (หรือกด **Actions > Run workflow** เพื่ออัปเดตทันทีได้ตลอดเวลา) — หากนักศึกษาส่งซ้ำ ระบบจะใช้ลิงก์ล่าสุดให้อัตโนมัติ
+
+### แบบที่ 2: วางลิงก์เว็บ (URL) ใน `roster.csv` ด้วยตนเอง
+1. นำลิงก์เว็บเพจของนักศึกษา (เช่น `https://username.github.io/my-site/` หรือลิงก์ที่ไม่มี `https://` ระบบจะเติมให้) มาวางในคอลัมน์ `url` ของไฟล์ `roster.csv` (ค่าที่กรอกใน `roster.csv` จะมีความสำคัญกว่า Google Sheet เสมอ)
 2. สั่ง `git add roster.csv && git commit -m "update roster urls" && git push`
 3. รอ GitHub Action ทำงานประมาณ 30–60 วินาที เพื่อเปิดตรวจหน้าเว็บจริง จับภาพปก ตรวจ `X-Frame-Options`/CSP และอัปเดต `students.json`
 
-### แบบที่ 2: ดาวน์โหลดไฟล์ `.zip` จาก Google Classroom (สำรอง/ใช้งานร่วมกันได้)
+### แบบที่ 3: ดาวน์โหลดไฟล์ `.zip` จาก Google Classroom (สำรอง/ใช้งานร่วมกันได้)
 1. ดาวน์โหลดงานทั้งหมดจาก Google Classroom เป็นไฟล์ `.zip` มาวางไว้ในโฟลเดอร์โปรเจกต์
 2. คลิกขวาที่ `extract-classroom.ps1` เลือก **Run with PowerShell** (หรือรัน `npm install adm-zip --no-save && node extract.js`)
 3. รอ GitHub Action ทำงานประมาณ 30–45 วินาที จากนั้นเปิดหน้าเว็บ `github.io` เพื่อตรวจงาน แจ้งเตือน หรือกด Export CSV
