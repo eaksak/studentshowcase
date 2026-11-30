@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T11:04:08.440Z",
+  "updatedAt": "2026-11-30T23:55:41.105Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -21,26 +21,13 @@
       "assignment": "ทั่วไป",
       "url": "https://eaksak.github.io/studentshowcase/students/67001/index.html",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 404",
       "iframeBlocked": false,
-      "pageTitle": "67001 - ตัวอย่างผลงานนักศึกษา",
-      "hasPreview": true,
-      "previewPath": "previews/subject_subject_21268.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21269",
