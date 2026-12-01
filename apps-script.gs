@@ -30,25 +30,25 @@ function doGet(e) {
   }
 
   const headers = data[0].map(h => String(h || "").trim().toLowerCase());
-  const idCol = findCol(headers, [/\bid\b/, /รหัส/], 1);
-  const nameCol = findCol(headers, [/name/, /ชื่อ/], -1);
-  const secCol = findCol(headers, [/section/, /group/, /กลุ่ม/, /ห้อง/], -1);
-  const subCol = findCol(headers, [/subject/, /course/, /วิชา/, /รายวิชา/], -1);
-  const assignCol = findCol(headers, [/assignment/, /assign/, /งานที่/, /ชิ้นงาน/, /\bref\b/], -1);
-  const urlCol = findCol(headers, [/url/, /link/, /ลิงก์/, /เว็บ/], 2);
+  const idCols = findAllCols(headers, [/\bid\b/, /รหัส/], [1]);
+  const nameCols = findAllCols(headers, [/name/, /ชื่อ/], []);
+  const secCols = findAllCols(headers, [/section/, /group/, /กลุ่ม/, /ห้อง/], []);
+  const subCols = findAllCols(headers, [/subject/, /course/, /วิชา/, /รายวิชา/], []);
+  const assignCols = findAllCols(headers, [/assignment/, /assign/, /งานที่/, /ชิ้นงาน/, /\bref\b/], []);
+  const urlCols = findAllCols(headers, [/url/, /link/, /ลิงก์/, /เว็บ/], [2]);
 
   const latestMap = new Map();
 
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
-    const id = String(row[idCol] || "").trim();
-    const rawUrl = String(row[urlCol] || "").trim();
+    const id = pickValue(row, idCols);
+    const rawUrl = pickValue(row, urlCols);
     if (!id || !rawUrl) continue;
 
-    const name = nameCol !== -1 ? String(row[nameCol] || "").trim() : "";
-    const section = secCol !== -1 ? (String(row[secCol] || "").trim() || "ไม่ระบุกลุ่ม") : "ไม่ระบุกลุ่ม";
-    const subject = subCol !== -1 ? (String(row[subCol] || "").trim() || "ทั่วไป") : "ทั่วไป";
-    const assignment = assignCol !== -1 ? (String(row[assignCol] || "").trim() || "ทั่วไป") : "ทั่วไป";
+    const name = pickValue(row, nameCols);
+    const section = pickValue(row, secCols) || "ไม่ระบุกลุ่ม";
+    const subject = pickValue(row, subCols) || "ทั่วไป";
+    const assignment = pickValue(row, assignCols) || "ทั่วไป";
 
     const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
     const key = `${subject.toLowerCase()}::${assignment.toLowerCase()}::${id.toLowerCase()}`;
@@ -86,13 +86,25 @@ function doGet(e) {
   });
 }
 
-function findCol(headers, patterns, fallback) {
-  for (let i = 0; i < headers.length; i++) {
+function findAllCols(headers, patterns, fallbackCols) {
+  const cols = [];
+  for (let i = headers.length - 1; i >= 0; i--) {
     for (const p of patterns) {
-      if (p.test(headers[i])) return i;
+      if (p.test(headers[i])) {
+        cols.push(i);
+        break;
+      }
     }
   }
-  return fallback;
+  return cols.length > 0 ? cols : fallbackCols;
+}
+
+function pickValue(row, cols) {
+  for (const c of cols) {
+    const val = String(row[c] || "").trim();
+    if (val) return val;
+  }
+  return "";
 }
 
 function jsonResponse(obj) {
