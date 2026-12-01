@@ -36,9 +36,13 @@
     .lock-pill { font-size: 11px; background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 99px; font-weight: 700; display: none; }
     body.locked-mode .lock-pill { display: inline-block; }
 
-    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .present-btn { padding: 10px 14px; border: none; background: #2563eb; color: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .present-btn { padding: 10px 14px; border: none; background: #2563eb; color: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
     .present-btn:hover { background: #1d4ed8; }
+    .form-link-btn { padding: 10px 14px; border: none; background: #0f766e; color: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .form-link-btn:hover { background: #115e59; }
+    .sheet-link-btn { padding: 10px 14px; border: 1px solid #cbd5e1; background: white; color: #166534; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .sheet-link-btn:hover { background: #f0fdf4; border-color: #86efac; }
     .lock-btn { padding: 10px 14px; border: 1px solid #cbd5e1; background: white; color: #1e293b; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.15s; }
     .lock-btn:hover { background: #f1f5f9; }
     .lock-btn.copied { background: #059669; color: white; border-color: #059669; }
@@ -176,6 +180,8 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <a class="form-link-btn" id="form-link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLScy_GT3CW-sDMoa3vBycpsAEfDTFRhPMmxGs8uDUrUbhbQPTA/viewform" target="_blank" rel="noopener noreferrer">📝 ส่งผลงาน (Form)</a>
+          <a class="sheet-link-btn" id="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1r2aNc8GbMJyqomWXSiFz2gScfDJGobgEIg8reiN8vQE/edit" target="_blank" rel="noopener noreferrer">📊 เปิด Google Sheet</a>
           <button class="present-btn" id="present-btn">📽️ โหมดนำเสนอ</button>
           <button class="lock-btn" id="copy-lock-btn">🔗 คัดลอกลิงก์ห้องนี้</button>
         </div>
