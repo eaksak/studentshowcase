@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-11-30T23:55:41.105Z",
+  "updatedAt": "2026-12-01T14:22:40.496Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
   "assignments": [
-    "ทั่วไป"
+    "HW9",
+    "HW12",
+    "HW10"
   ],
   "sections": [
     "กลุ่ม 1",
@@ -18,8 +20,67 @@
       "name": "นางสาวบุณญาพร อภินันท์จารุพงศ์",
       "section": "กลุ่ม 1",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
-      "url": "https://eaksak.github.io/studentshowcase/students/67001/index.html",
+      "assignment": "HW9",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21268",
+      "name": "นางสาวบุณญาพร อภินันท์จารุพงศ์",
+      "section": "กลุ่ม 1",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW12",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21268",
+      "name": "นางสาวบุณญาพร อภินันท์จารุพงศ์",
+      "section": "กลุ่ม 1",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
+      "url": "https://mellow-taffy-1f78ed.netlify.app/",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "สิ่งแวดล้อมของเรา | Plastic Paradigm Shift & อากาศและชั้นบรรยากาศโลก",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21268.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
+    },
+    {
+      "id": "21269",
+      "name": "นายปัณณชัย ประยูรเสริฐ",
+      "section": "กลุ่ม 2",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW9",
+      "url": "https://legal-cyan-0iyigrrs.edgeone.dev/",
       "source": "url",
       "status": "incomplete",
       "errorReason": "HTTP 404",
@@ -34,7 +95,34 @@
       "name": "นายปัณณชัย ประยูรเสริฐ",
       "section": "กลุ่ม 2",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
+      "assignment": "HW12",
+      "url": "https://notebooklm.link.google/H2TeDuFT0DYG",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": true,
+      "pageTitle": "Sign in - Google Accounts",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21269.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
+    },
+    {
+      "id": "21269",
+      "name": "นายปัณณชัย ประยูรเสริฐ",
+      "section": "กลุ่ม 2",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
       "url": "",
       "source": "none",
       "status": "missing",
@@ -50,7 +138,39 @@
       "name": "นายปิตุภาค ปานะบุตร",
       "section": "กลุ่ม 3",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
+      "assignment": "HW9",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21270",
+      "name": "นายปิตุภาค ปานะบุตร",
+      "section": "กลุ่ม 3",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW12",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21270",
+      "name": "นายปิตุภาค ปานะบุตร",
+      "section": "กลุ่ม 3",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
       "url": "",
       "source": "none",
       "status": "missing",
@@ -66,7 +186,39 @@
       "name": "นางสาวพันธิรา แชทเทอร์รีน อาร์เนสัน",
       "section": "กลุ่ม 2",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
+      "assignment": "HW9",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21271",
+      "name": "นางสาวพันธิรา แชทเทอร์รีน อาร์เนสัน",
+      "section": "กลุ่ม 2",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW12",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21271",
+      "name": "นางสาวพันธิรา แชทเทอร์รีน อาร์เนสัน",
+      "section": "กลุ่ม 2",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
       "url": "",
       "source": "none",
       "status": "missing",
@@ -82,7 +234,39 @@
       "name": "นายฟาอิส เหร็มดี",
       "section": "กลุ่ม 3",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
+      "assignment": "HW9",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21272",
+      "name": "นายฟาอิส เหร็มดี",
+      "section": "กลุ่ม 3",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW12",
+      "url": "",
+      "source": "none",
+      "status": "missing",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
+    },
+    {
+      "id": "21272",
+      "name": "นายฟาอิส เหร็มดี",
+      "section": "กลุ่ม 3",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
       "url": "",
       "source": "none",
       "status": "missing",
@@ -98,7 +282,94 @@
       "name": "นายมนัสนันท์ เพ็ชรยิ่ง",
       "section": "กลุ่ม 1",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
+      "assignment": "HW9",
+      "url": "https://dapper-faloodeh-fd0863.netlify.app/",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "วิดีโอและสไลด์นำเสนอ 5 หัวข้อ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
+    },
+    {
+      "id": "21273",
+      "name": "นายมนัสนันท์ เพ็ชรยิ่ง",
+      "section": "กลุ่ม 1",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW12",
+      "url": "https://ubiquitous-lollipop-f6f05d.netlify.app/",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "มรดกโลกกับการเปลี่ยนแปลงสภาพภูมิอากาศ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
+    },
+    {
+      "id": "21273",
+      "name": "นายมนัสนันท์ เพ็ชรยิ่ง",
+      "section": "กลุ่ม 1",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
+      "url": "https://poetic-panda-8101a4.netlify.app/",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "ศูนย์การเรียนรู้สิ่งแวดล้อมและความยั่งยืน",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "รูปเสีย (image)"
+        ]
+      }
+    },
+    {
+      "id": "21274",
+      "name": "นายสิรภพ รอดจันทร์",
+      "section": "กลุ่ม 4",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW9",
       "url": "",
       "source": "none",
       "status": "missing",
@@ -114,32 +385,141 @@
       "name": "นายสิรภพ รอดจันทร์",
       "section": "กลุ่ม 4",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "assignment": "HW12",
+      "url": "https://forward-gray-d1l4b4on.edgeone.dev/",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "มรดกโลกและการเปลี่ยนแปลงสภาพภูมิอากาศ — เอกสารสรุปข้อมูลเชิงลึก",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21274.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
+    },
+    {
+      "id": "21274",
+      "name": "นายสิรภพ รอดจันทร์",
+      "section": "กลุ่ม 4",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
+      "url": "https://notebooklm-static-website-interactive-g3bz7fe4xp.openbot.site/?utm_source=openbot",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "คลังบทเรียนสิ่งแวดล้อม",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21274.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
     },
     {
       "id": "21275",
       "name": "นายอิทธิกร เหล็มเหล๊าะ",
       "section": "กลุ่ม 4",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
-      "assignment": "ทั่วไป",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "assignment": "HW9",
+      "url": "https://joyful-sunburst-6080f8.netlify.app/",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "สรุปเนื้อหาจากช่อง YouTube ประธานเหมียว",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21275.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
+    },
+    {
+      "id": "21275",
+      "name": "นายอิทธิกร เหล็มเหล๊าะ",
+      "section": "กลุ่ม 4",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW12",
+      "url": "https://tiny-boba-2b9790.netlify.app/",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "หน้าแสดงเอกสารและเสียงประกอบ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21275.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
+    },
+    {
+      "id": "21275",
+      "name": "นายอิทธิกร เหล็มเหล๊าะ",
+      "section": "กลุ่ม 4",
+      "subject": "พื้นฐานธุรกิจดิจิทัล",
+      "assignment": "HW10",
+      "url": "https://melodious-biscochitos-ca692b.netlify.app/",
+      "source": "url",
+      "status": "submitted",
+      "errorReason": "",
+      "iframeBlocked": false,
+      "pageTitle": "ศูนย์รวมสื่อการเรียนรู้ (Learning Hub)",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21275.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
     }
   ],
   "extraFolders": []
