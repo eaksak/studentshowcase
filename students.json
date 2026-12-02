@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T14:22:40.496Z",
+  "updatedAt": "2026-12-02T12:53:14.110Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -37,15 +37,28 @@
       "section": "กลุ่ม 1",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
       "assignment": "HW12",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "url": "https://effulgent-puppy-f8da2d.netlify.app/",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "มรดกโลก คู่มือฝ่าวิกฤตโลกรวน",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21268.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21268",
