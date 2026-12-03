@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T12:53:14.110Z",
+  "updatedAt": "2026-12-03T15:37:52.005Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -68,24 +68,13 @@
       "assignment": "HW10",
       "url": "https://mellow-taffy-1f78ed.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
       "iframeBlocked": false,
-      "pageTitle": "สิ่งแวดล้อมของเรา | Plastic Paradigm Shift & อากาศและชั้นบรรยากาศโลก",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW10_21268.jpg",
-      "audit": {
-        "passed": 5,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": true,
-          "css": true
-        },
-        "missingItems": []
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21269",
@@ -93,15 +82,28 @@
       "section": "กลุ่ม 2",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
       "assignment": "HW9",
-      "url": "https://legal-cyan-0iyigrrs.edgeone.dev/",
+      "url": "https://clinquant-gumdrop-2a6782.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 404",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "พิมพ์เขียวจักรกลสงครามมองโกล: โครงสร้าง กำลังพล และยุทธวิธี",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21269.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21269",
@@ -136,15 +138,28 @@
       "section": "กลุ่ม 2",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
       "assignment": "HW10",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "url": "https://tangerine-gingersnap-9a08b5.netlify.app/",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "ภารกิจพิทักษ์โลก: จัดการพลาสติกอย่างยั่งยืน",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21269.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21270",
@@ -298,26 +313,13 @@
       "assignment": "HW9",
       "url": "https://dapper-faloodeh-fd0863.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
       "iframeBlocked": false,
-      "pageTitle": "วิดีโอและสไลด์นำเสนอ 5 หัวข้อ",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW9_21273.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21273",
