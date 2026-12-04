@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T15:37:52.005Z",
+  "updatedAt": "2026-12-04T08:52:34.889Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -68,13 +68,24 @@
       "assignment": "HW10",
       "url": "https://mellow-taffy-1f78ed.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "สิ่งแวดล้อมของเรา | Plastic Paradigm Shift & อากาศและชั้นบรรยากาศโลก",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21268.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
     },
     {
       "id": "21269",
@@ -313,13 +324,26 @@
       "assignment": "HW9",
       "url": "https://dapper-faloodeh-fd0863.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "วิดีโอและสไลด์นำเสนอ 5 หัวข้อ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21273",
