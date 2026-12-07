@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T04:00:23.289Z",
+  "updatedAt": "2026-12-07T15:01:25.257Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -68,24 +68,13 @@
       "assignment": "HW10",
       "url": "https://mellow-taffy-1f78ed.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
       "iframeBlocked": false,
-      "pageTitle": "สิ่งแวดล้อมของเรา | Plastic Paradigm Shift & อากาศและชั้นบรรยากาศโลก",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW10_21268.jpg",
-      "audit": {
-        "passed": 5,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": true,
-          "css": true
-        },
-        "missingItems": []
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21269",
