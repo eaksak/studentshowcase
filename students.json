@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T04:49:10.620Z",
+  "updatedAt": "2026-12-08T16:13:26.352Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -290,15 +290,28 @@
       "section": "กลุ่ม 3",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
       "assignment": "HW12",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "url": "https://single-website-0a3c1d.netlify.app/",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "การปกป้องมรดกโลกและธรรมชาติท่ามกลางการเปลี่ยนแปลงสภาพภูมิอากาศ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21272.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21272",
