@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T13:41:37.904Z",
+  "updatedAt": "2026-12-12T06:56:36.635Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -68,13 +68,24 @@
       "assignment": "HW10",
       "url": "https://mellow-taffy-1f78ed.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "สิ่งแวดล้อมของเรา | Plastic Paradigm Shift & อากาศและชั้นบรรยากาศโลก",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21268.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
     },
     {
       "id": "21269",
@@ -308,15 +319,28 @@
       "section": "กลุ่ม 3",
       "subject": "พื้นฐานธุรกิจดิจิทัล",
       "assignment": "HW10",
-      "url": "",
-      "source": "none",
-      "status": "missing",
+      "url": "https://pm2-static-website-interactive-web-gqq9c43ujb.openbot.site/?utm_source=openbot#air",
+      "source": "url",
+      "status": "submitted",
       "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "ห้องสมุดอากาศและพลาสติก | สื่อการเรียนรู้ 8 ชิ้น",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21272.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21273",
