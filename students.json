@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T19:30:53.670Z",
+  "updatedAt": "2026-12-19T22:46:16.830Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -39,26 +39,13 @@
       "assignment": "HW12",
       "url": "https://effulgent-puppy-f8da2d.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "มรดกโลก คู่มือฝ่าวิกฤตโลกรวน",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW12_21268.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21268",
@@ -69,7 +56,7 @@
       "url": "https://mellow-taffy-1f78ed.netlify.app/",
       "source": "url",
       "status": "incomplete",
-      "errorReason": "เชื่อมต่อไม่ได้ / Timeout",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
       "pageTitle": "",
       "hasPreview": false,
@@ -84,26 +71,13 @@
       "assignment": "HW9",
       "url": "https://clinquant-gumdrop-2a6782.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "พิมพ์เขียวจักรกลสงครามมองโกล: โครงสร้าง กำลังพล และยุทธวิธี",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW9_21269.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21269",
@@ -140,26 +114,13 @@
       "assignment": "HW10",
       "url": "https://tangerine-gingersnap-9a08b5.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "ภารกิจพิทักษ์โลก: จัดการพลาสติกอย่างยั่งยืน",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW10_21269.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21270",
@@ -281,26 +242,13 @@
       "assignment": "HW12",
       "url": "https://single-website-0a3c1d.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "การปกป้องมรดกโลกและธรรมชาติท่ามกลางการเปลี่ยนแปลงสภาพภูมิอากาศ",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW12_21272.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21272",
@@ -339,26 +287,13 @@
       "assignment": "HW9",
       "url": "https://dapper-faloodeh-fd0863.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "วิดีโอและสไลด์นำเสนอ 5 หัวข้อ",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW9_21273.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21273",
@@ -368,26 +303,13 @@
       "assignment": "HW12",
       "url": "https://ubiquitous-lollipop-f6f05d.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "มรดกโลกกับการเปลี่ยนแปลงสภาพภูมิอากาศ",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW12_21273.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21273",
@@ -397,26 +319,13 @@
       "assignment": "HW10",
       "url": "https://poetic-panda-8101a4.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "ศูนย์การเรียนรู้สิ่งแวดล้อมและความยั่งยืน",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW10_21273.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "รูปเสีย (image)"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21274",
@@ -498,26 +407,13 @@
       "assignment": "HW9",
       "url": "https://joyful-sunburst-6080f8.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "สรุปเนื้อหาจากช่อง YouTube ประธานเหมียว",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW9_21275.jpg",
-      "audit": {
-        "passed": 4,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": false,
-          "css": true
-        },
-        "missingItems": [
-          "ไม่มี <img>"
-        ]
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     },
     {
       "id": "21275",
@@ -556,24 +452,13 @@
       "assignment": "HW10",
       "url": "https://melodious-biscochitos-ca692b.netlify.app/",
       "source": "url",
-      "status": "submitted",
-      "errorReason": "",
+      "status": "incomplete",
+      "errorReason": "HTTP 500",
       "iframeBlocked": false,
-      "pageTitle": "ศูนย์รวมสื่อการเรียนรู้ (Learning Hub)",
-      "hasPreview": true,
-      "previewPath": "previews/subject_HW10_21275.jpg",
-      "audit": {
-        "passed": 5,
-        "total": 5,
-        "checks": {
-          "title": true,
-          "viewport": true,
-          "h1": true,
-          "img": true,
-          "css": true
-        },
-        "missingItems": []
-      }
+      "pageTitle": "",
+      "hasPreview": false,
+      "previewPath": "",
+      "audit": null
     }
   ],
   "extraFolders": []
