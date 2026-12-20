@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T22:46:16.830Z",
+  "updatedAt": "2026-12-20T01:41:31.150Z",
   "subjects": [
     "พื้นฐานธุรกิจดิจิทัล"
   ],
@@ -39,13 +39,26 @@
       "assignment": "HW12",
       "url": "https://effulgent-puppy-f8da2d.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "มรดกโลก คู่มือฝ่าวิกฤตโลกรวน",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21268.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21268",
@@ -55,13 +68,24 @@
       "assignment": "HW10",
       "url": "https://mellow-taffy-1f78ed.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "สิ่งแวดล้อมของเรา | Plastic Paradigm Shift & อากาศและชั้นบรรยากาศโลก",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21268.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
     },
     {
       "id": "21269",
@@ -71,13 +95,26 @@
       "assignment": "HW9",
       "url": "https://clinquant-gumdrop-2a6782.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "พิมพ์เขียวจักรกลสงครามมองโกล: โครงสร้าง กำลังพล และยุทธวิธี",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21269.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21269",
@@ -114,13 +151,26 @@
       "assignment": "HW10",
       "url": "https://tangerine-gingersnap-9a08b5.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "ภารกิจพิทักษ์โลก: จัดการพลาสติกอย่างยั่งยืน",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21269.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21270",
@@ -242,13 +292,26 @@
       "assignment": "HW12",
       "url": "https://single-website-0a3c1d.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "การปกป้องมรดกโลกและธรรมชาติท่ามกลางการเปลี่ยนแปลงสภาพภูมิอากาศ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21272.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21272",
@@ -287,13 +350,26 @@
       "assignment": "HW9",
       "url": "https://dapper-faloodeh-fd0863.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "วิดีโอและสไลด์นำเสนอ 5 หัวข้อ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21273",
@@ -303,13 +379,26 @@
       "assignment": "HW12",
       "url": "https://ubiquitous-lollipop-f6f05d.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "มรดกโลกกับการเปลี่ยนแปลงสภาพภูมิอากาศ",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW12_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21273",
@@ -319,13 +408,26 @@
       "assignment": "HW10",
       "url": "https://poetic-panda-8101a4.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "ศูนย์การเรียนรู้สิ่งแวดล้อมและความยั่งยืน",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21273.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "รูปเสีย (image)"
+        ]
+      }
     },
     {
       "id": "21274",
@@ -407,13 +509,26 @@
       "assignment": "HW9",
       "url": "https://joyful-sunburst-6080f8.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "สรุปเนื้อหาจากช่อง YouTube ประธานเหมียว",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW9_21275.jpg",
+      "audit": {
+        "passed": 4,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": false,
+          "css": true
+        },
+        "missingItems": [
+          "ไม่มี <img>"
+        ]
+      }
     },
     {
       "id": "21275",
@@ -452,13 +567,24 @@
       "assignment": "HW10",
       "url": "https://melodious-biscochitos-ca692b.netlify.app/",
       "source": "url",
-      "status": "incomplete",
-      "errorReason": "HTTP 500",
+      "status": "submitted",
+      "errorReason": "",
       "iframeBlocked": false,
-      "pageTitle": "",
-      "hasPreview": false,
-      "previewPath": "",
-      "audit": null
+      "pageTitle": "ศูนย์รวมสื่อการเรียนรู้ (Learning Hub)",
+      "hasPreview": true,
+      "previewPath": "previews/subject_HW10_21275.jpg",
+      "audit": {
+        "passed": 5,
+        "total": 5,
+        "checks": {
+          "title": true,
+          "viewport": true,
+          "h1": true,
+          "img": true,
+          "css": true
+        },
+        "missingItems": []
+      }
     }
   ],
   "extraFolders": []
